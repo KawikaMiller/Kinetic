@@ -417,27 +417,35 @@ input[type='range']:focus-visible {
 .hero-label { fill: var(--text); font: 600 11px var(--mono); }
 .hero-packet { filter: drop-shadow(0 0 6px currentColor); }
 
-/* Track filter: "All" + four labelled family clusters. Sticky on desktop; on
-   narrow screens one non-sticky row that scrolls sideways inside itself. */
+/* Track filter: "All" + four labelled family clusters, in the page flow. Once it has scrolled away a one-row
+   strip (.tf-pin) pins under the top bar instead, so filtering costs one row of screen, not three.
+   On narrow screens the full filter is one row that scrolls sideways inside itself and nothing pins. */
 .track-filter {
   margin-bottom: 40px;
-  position: sticky;
-  top: 61px;
-  z-index: 10;
   padding: 12px 0;
-  background: var(--bg);
 }
-/* The soft edge sits below the bar, not inside it, so cards never show through the chips. */
-.track-filter::after {
-  content: '';
-  position: absolute;
-  top: 100%;
+.tf-pin-slot {
+  position: fixed;
+  top: 61px;
   left: 0;
   right: 0;
-  height: 16px;
-  background: linear-gradient(var(--bg), transparent);
-  pointer-events: none;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
+.tf-pin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 7px clamp(16px, 4vw, 40px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 94%, transparent);
+}
+.tf-pin::-webkit-scrollbar { display: none; }
+.tf-pin .tf-chip { padding: 4px 8px; gap: 4px; font-size: 12px; }
 .tf-scroll {
   display: flex;
   flex-wrap: wrap;
@@ -511,8 +519,8 @@ input[type='range']:focus-visible {
 .tier-planned-toggle:hover { color: var(--text); border-color: var(--faint); }
 
 @media (max-width: 900px) {
-  .track-filter { position: static; padding: 0; }
-  .track-filter::after { display: none; }
+  .track-filter { padding: 0; }
+  .tf-pin-slot { display: none; }
   .tf-scroll {
     flex-wrap: nowrap;
     overflow-x: auto;
