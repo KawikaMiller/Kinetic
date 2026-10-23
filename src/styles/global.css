@@ -425,7 +425,18 @@ input[type='range']:focus-visible {
   top: 61px;
   z-index: 10;
   padding: 12px 0;
-  background: linear-gradient(var(--bg) 80%, transparent);
+  background: var(--bg);
+}
+/* The soft edge sits below the bar, not inside it, so cards never show through the chips. */
+.track-filter::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
 }
 .tf-scroll {
   display: flex;
@@ -501,6 +512,7 @@ input[type='range']:focus-visible {
 
 @media (max-width: 900px) {
   .track-filter { position: static; padding: 0; }
+  .track-filter::after { display: none; }
   .tf-scroll {
     flex-wrap: nowrap;
     overflow-x: auto;
