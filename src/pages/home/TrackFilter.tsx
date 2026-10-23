@@ -89,7 +89,7 @@ export function TrackFilter({ value, onChange }: { value: TopicFilter; onChange:
               <button className="tf-family-label" {...chip({ kind: 'family', id: family.id })}>
                 {family.name}
               </button>
-              {tracksInFamily(family.id).map((track) => trackChip(track, false))}
+              <div className="tf-tracks">{tracksInFamily(family.id).map((track) => trackChip(track, false))}</div>
             </div>
           ))}
         </div>
