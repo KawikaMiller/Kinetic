@@ -18,6 +18,19 @@ npm run shot -- /lesson/sorting s --press=Tab,Space   # screenshot one route, op
 On Windows Git Bash, run the scripts with `MSYS_NO_PATHCONV=1`; otherwise Git Bash rewrites
 `/lesson/x` into a Windows path (the scripts warn and recover when they notice).
 
+## Practice by hand
+
+Watching is not the same as writing. `/#/practice` is an ordered roadmap of drills, each paired with the lesson
+that teaches its idea. Solve a drill in the browser editor (TypeScript, tests run in a Web Worker), or in VS Code:
+
+```sh
+npm run drill -- two-sum --watch     # TypeScript, same tests, file in practice/ts/
+cd practice && dotnet test           # the C# twins, in practice/Drills/
+```
+
+Drills live in `src/drills/<id>/` (`meta.ts`, `cases.ts`, `starter.ts`); the order is `src/drills/roadmap.ts`.
+See `practice/CLAUDE.md` for the coaching rules and how to add one.
+
 ## Tiers
 
 | Tier | Name         | Audience          |

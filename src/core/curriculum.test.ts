@@ -52,7 +52,7 @@ describe('curriculum', () => {
   });
 
   it('registers the full Tier 1 roadmap (docs/rollout-plan.md §1.3)', () => {
-    expect(TOPICS.filter((t) => t.tier === 1)).toHaveLength(62);
+    expect(TOPICS.filter((t) => t.tier === 1)).toHaveLength(63);
   });
 
   it('registers the full Tier 2 roadmap exactly as docs/rollout-plan.md §3.1.2 lists it', () => {
@@ -75,8 +75,8 @@ describe('curriculum', () => {
         tier: 2, track: p.track, title: p.title, tagline: p.tagline,
       });
     }
-    // 156 new + the 16 that already existed
-    expect(TOPICS.filter((t) => t.tier === 2)).toHaveLength(172);
+    // 156 new + the 16 that already existed + 3 added for the hands-on practice curriculum
+    expect(TOPICS.filter((t) => t.tier === 2)).toHaveLength(175);
   });
 
   it('leaves out the topics the Tier 2 plan merged or moved up', () => {

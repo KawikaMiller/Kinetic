@@ -29,6 +29,9 @@ function kineticRoot(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), kineticRoot()],
+  // The drill runner's Web Worker loads each drill's test cases with a dynamic import, which needs
+  // module workers (the default IIFE worker format can't code-split).
+  worker: { format: 'es' },
   server: {
     host: HOST,
     port: PORT,

@@ -1021,3 +1021,21 @@ kbd {
     transition: none !important;
   }
 }
+
+/* ─── Top bar: practice link ───────────────────────────────────────── */
+.topbar-end { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.topbar-link:hover { color: var(--text); border-color: var(--line-2); }
+.topbar-link[aria-current='page'] { color: var(--text); border-color: var(--line-2); background: var(--panel); }
+.topbar-count { font: 600 12px var(--mono); color: var(--faint); }

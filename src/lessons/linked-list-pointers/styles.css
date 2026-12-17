@@ -1,0 +1,32 @@
+.lp { flex-flow: row wrap; align-items: flex-start; }
+.lp-main { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.lp-side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.lp-svg { display: block; width: 100%; margin: 0 auto; overflow: visible; }
+
+.lp-box { fill: color-mix(in srgb, var(--c, var(--line-2)) 16%, var(--panel)); stroke: var(--c, var(--line-2)); stroke-width: 1.6; }
+.lp-divider { stroke: var(--c, var(--line-2)); stroke-width: 1; opacity: 0.7; }
+.lp-val { font: 700 15px var(--mono); fill: var(--text); }
+.lp-dot { fill: var(--c, var(--muted)); }
+.lp-node.is-dummy .lp-box { stroke-dasharray: 4 3; }
+.lp-node.is-dummy .lp-val { font-size: 11px; fill: var(--muted); }
+.lp-node.is-new .lp-box { stroke-width: 2.2; }
+.lp-node.is-orphan .lp-box { fill: color-mix(in srgb, var(--bad) 12%, var(--panel)); stroke: var(--bad); stroke-dasharray: 5 3; }
+.lp-node.is-orphan .lp-val { fill: var(--muted); }
+.lp-node.is-orphan .lp-dot { fill: var(--bad); }
+.lp-lost { font: 700 12px var(--mono); fill: var(--bad); }
+
+.lp-arrow path { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.lp-arrow.is-fresh path { stroke: var(--hi); stroke-width: 2.6; }
+.lp-arrow.is-orphan path { stroke: var(--bad); stroke-dasharray: 5 3; }
+.lp-null { font: 600 12px var(--mono); fill: var(--muted); }
+.lp-empty { font: 500 13px var(--mono); fill: var(--muted); }
+
+.lp-tag rect { fill: var(--c); }
+.lp-tag text { font: 700 12px var(--mono); fill: var(--on-c); pointer-events: none; }
+
+.lp-vars { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.lp-vars .chip { font-size: 13px; }
+.lp-vars .chip.is-unset { opacity: 0.55; }
+.lp-code { font-size: 13px; }
+.lp-note { margin: 0; font-size: 13px; line-height: 1.6; }
+.lp-controls-note { flex-basis: 100%; }

@@ -11,6 +11,7 @@ import { findTopic, tierOf, trackOf } from '../core/curriculum';
 import { BUILT_TOPICS, loadLesson } from '../core/lessons';
 import { PlayerRegistryContext, type RegisterPlayer } from '../core/playerRegistry';
 import { useProgress } from '../core/progress';
+import { PracticeCard } from '../drills/ui/PracticeCard';
 import type { LessonModule, Topic } from '../core/types';
 
 export function LessonPage() {
@@ -117,6 +118,7 @@ function LessonView({ topic, mod }: { topic: Topic; mod: LessonModule }) {
                   ))}
                 </ul>
               </Panel>
+              <PracticeCard lessonId={topic.id} />
               {players > 0 && (
                 <p className="kbd-hint">
                   <kbd>Space</kbd> play/pause · <kbd>←</kbd>
