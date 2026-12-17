@@ -1,0 +1,142 @@
+/* Practice roadmap, drill page and the lesson page's practice card. Class names are prefixed
+   drill- / practice- because lesson CSS is global. Colours are tokens only. */
+
+.practice, .drill {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 36px) 80px;
+}
+
+/* ─── Roadmap ──────────────────────────────────────────────────────── */
+.practice-head { max-width: 760px; margin-bottom: 28px; }
+.practice-head h1 { font-size: clamp(30px, 4.5vw, 46px); font-weight: 800; margin: 4px 0 12px; }
+.practice-head p { color: var(--muted); font-size: 16px; }
+.practice-count { font: 600 13px var(--mono); color: var(--faint); }
+.practice-phase { margin-bottom: 28px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.practice-phase h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 4px; }
+.practice-phase-n {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-fill);
+  font-size: 13px;
+  font-weight: 800;
+}
+.practice-blurb { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.practice-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.practice-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+.practice-item:hover { background: var(--panel-2); }
+.practice-status { width: 18px; text-align: center; font-weight: 800; color: var(--faint); }
+.practice-item.is-solved .practice-status { color: var(--ok); }
+.practice-item.is-attempted .practice-status { color: var(--hi); }
+.practice-title { font-weight: 600; color: var(--text); text-decoration: none; }
+a.practice-title:hover { text-decoration: underline; }
+.practice-item.is-planned .practice-title { color: var(--muted); font-weight: 500; }
+.practice-kind {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--violet);
+  border: 1px solid color-mix(in srgb, var(--violet) 40%, transparent);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.practice-lesson { margin-left: auto; font-size: 13px; color: var(--faint); text-decoration: none; }
+.practice-lesson:hover { color: var(--text); text-decoration: underline; }
+
+/* ─── Drill page ───────────────────────────────────────────────────── */
+.drill-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 22px; }
+.drill-head h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; }
+.drill-head p { flex-basis: 100%; margin: 0; color: var(--muted); }
+.drill-head p a { color: var(--info); }
+.drill-diff { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--muted); }
+.drill-diff.diff-warm-up { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.drill-diff.diff-core { color: var(--info); border-color: color-mix(in srgb, var(--info) 40%, transparent); }
+.drill-diff.diff-stretch { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 40%, transparent); }
+
+.drill-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+.drill-brief h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 22px 0 8px; }
+.drill-brief p, .drill-brief li { font-size: 15px; line-height: 1.6; }
+.drill-brief ul, .drill-brief ol { padding-left: 20px; margin: 0; display: grid; gap: 6px; }
+.drill-examples { list-style: none; padding-left: 0 !important; }
+.drill-examples li { overflow-wrap: anywhere; }
+.drill-note { color: var(--faint); font-size: 13px; }
+.drill-think, .drill-hints {
+  margin-top: 22px;
+  padding: 4px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.drill-think { border-left: 3px solid var(--hi); }
+.drill-hints { border-left: 3px solid var(--info); }
+.drill-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.drill-hint { font-size: 13px; color: var(--faint); margin: 10px 0 0; }
+.drill-hint kbd, .drill-hint strong { color: var(--muted); }
+
+.drill-work { min-width: 0; }
+.drill-editor { border: 1px solid var(--line-2); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-2); }
+.drill-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.drill-predict { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.drill-predict input {
+  width: 64px;
+  font: 600 14px var(--mono);
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.drill-summary { font-size: 15px; margin: 16px 0 8px; }
+.drill-summary.is-solved strong { color: var(--ok); }
+.drill-predict-right { color: var(--ok); }
+.drill-predict-wrong { color: var(--muted); }
+.drill-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.drill-case { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); padding: 8px 12px; }
+.drill-case.is-pass { border-color: color-mix(in srgb, var(--ok) 25%, var(--line)); }
+.drill-case.is-fail { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.drill-case.is-error { border-color: color-mix(in srgb, var(--orange) 55%, var(--line)); }
+.drill-case-head { display: flex; align-items: baseline; gap: 10px; }
+.drill-case-icon { width: 16px; text-align: center; font-weight: 800; }
+.is-pass .drill-case-icon { color: var(--ok); }
+.is-fail .drill-case-icon { color: var(--bad); }
+.is-error .drill-case-icon { color: var(--orange); }
+.drill-case-name { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.drill-case-ms { font: 12px var(--mono); color: var(--faint); }
+.drill-case-body { margin: 6px 0 0 26px; display: grid; gap: 4px; font-size: 13px; }
+.drill-case-body p { margin: 0; overflow-wrap: anywhere; }
+.drill-case-body code, .drill-fatal pre, .drill-output { font-family: var(--mono); font-size: 12.5px; }
+.drill-output { margin: 6px 0 0 26px; padding: 8px 10px; border-radius: 8px; background: var(--bg-2); color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
+.drill-fatal { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--bad) 50%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--panel)); }
+.drill-fatal pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.drill-fatal p { margin: 6px 0 0; font-size: 14px; }
+
+.drill-vscode { margin-top: 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); font-size: 14px; }
+.drill-vscode summary { cursor: pointer; font-weight: 600; }
+.drill-vscode p { margin: 10px 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .drill-grid { grid-template-columns: minmax(0, 1fr); }
+  .drill-predict { margin-left: 0; }
+}
+
+/* ─── Lesson page card ─────────────────────────────────────────────── */
+.practice-card-lead { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.practice-card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.practice-card-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.practice-card-list a { color: var(--info); text-decoration: none; font-weight: 600; }
+.practice-card-list a:hover { text-decoration: underline; }
+.practice-card-status { font-size: 12px; color: var(--faint); white-space: nowrap; }
+.practice-card-status.is-solved { color: var(--ok); }

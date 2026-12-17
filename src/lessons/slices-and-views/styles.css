@@ -1,0 +1,68 @@
+/* slices-and-views: every class starts with sv- */
+.sv-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .sv-split { grid-template-columns: minmax(0, 1fr); }
+}
+
+.sv-rows { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.sv-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sv-row-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.sv-row-label code { font-weight: 700; color: var(--text); }
+.sv-row.is-view .sv-row-label code { color: var(--ok); }
+.sv-row.is-copy .sv-row-label code { color: var(--bad); }
+.sv-ghost { visibility: hidden; }
+
+/* Parsing */
+.sv-parse { display: flex; flex-direction: column; gap: 16px; }
+.sv-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 900px) {
+  .sv-lanes { grid-template-columns: minmax(0, 1fr); }
+}
+.sv-lane { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
+.sv-lane.is-copy { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.sv-lane.is-view { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.sv-lane-strip { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sv-scale-line { margin: 6px 0 0; font-size: 13px; line-height: 1.5; }
+.sv-scale-line.is-copy b { color: var(--bad); }
+.sv-scale-line.is-view b { color: var(--ok); }
+
+/* Stack-only span */
+.sv-memory { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sv-attempt-title { font-weight: 700; font-size: 14px; }
+.sv-verdict { align-self: flex-start; font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 6px; }
+.sv-verdict.is-allowed { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.sv-verdict.is-refused { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.sv-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sv-zone { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px dashed var(--line-2); border-radius: 12px; min-height: 120px; min-width: 0; }
+.sv-zone-title { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.sv-empty { font: 12px var(--mono); color: var(--faint); }
+.sv-mem { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--cell); }
+.sv-mem-name { font: 700 12px var(--mono); }
+.sv-field { font: 12px var(--mono); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.sv-field.is-ok { color: var(--text); border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.sv-field.is-bad { color: var(--text); border: 1px dashed var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); }
+.sv-field.is-muted { color: var(--muted); }
+
+/* Retention */
+.sv-retain { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sv-bar { position: relative; height: 44px; border-radius: 8px; border: 1px solid var(--line); transition: background 0.4s, border-color 0.4s, opacity 0.4s; }
+.sv-bar.is-live, .sv-bar.is-held { background: color-mix(in srgb, var(--bad) 28%, var(--cell)); border-color: var(--bad); }
+.sv-bar.is-garbage { background: var(--dim); border: 1px dashed var(--faint); }
+.sv-bar.is-freed { background: transparent; border: 1px dashed var(--line); opacity: 0.5; }
+.sv-bar.is-none { background: transparent; border-style: dashed; opacity: 0.5; }
+.sv-bar-window { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 7px 0 0 7px; background: var(--ok); }
+.sv-note { margin: 0; font-size: 12px; color: var(--muted); }
+
+/* Cheat sheet */
+.sv-cheat-table td { vertical-align: top; overflow-wrap: anywhere; }
+.sv-cheat-table code { font-weight: 600; }
+.sv-lang { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-right: 4px; }
+.sv-result { display: inline-block; font: 700 11px var(--mono); padding: 1px 7px; border-radius: 6px; margin-right: 4px; }
+.sv-result.is-copy { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.sv-result.is-view { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.sv-result.is-lazy { color: var(--info); background: color-mix(in srgb, var(--info) 14%, transparent); }

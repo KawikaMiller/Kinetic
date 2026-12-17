@@ -23,5 +23,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Starter stubs have unused parameters by design: the learner fills them in.
+  "exclude": ["src/drills/*/starter.ts"]
 }
