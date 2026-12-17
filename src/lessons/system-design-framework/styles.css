@@ -1,0 +1,57 @@
+.sdf { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 18px; }
+.sdf-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.sdf-main { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.sdf-diagram { flex: 1 1 100%; min-width: 0; max-width: 700px; margin: 0 auto; }
+.sdf-panel { flex: 1 1 100%; min-width: 0; }
+.sdf-svg { width: 100%; height: auto; display: block; }
+
+/* diagram */
+.sdf-edge.is-lit { stroke: var(--hi); stroke-dasharray: none; stroke-width: 2.5; }
+.sdf-edge-label { font: 500 10px var(--mono); fill: var(--muted); }
+.sdf-region { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.sdf-region.is-bad { stroke: var(--bad); fill: color-mix(in srgb, var(--bad) 6%, transparent); }
+.sdf-blackbox .scene-node-box { stroke-dasharray: 5 4; }
+.sdf-stack { opacity: 0.6; }
+
+/* panels */
+.sdf-cols { display: flex; flex-direction: column; gap: 12px; }
+.sdf-stack-col { display: flex; flex-direction: column; gap: 12px; }
+.sdf-card-static { display: flex; flex-direction: column; gap: 8px; }
+.sdf-card-static.is-now { border-color: var(--hi); }
+.sdf-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.sdf-list code, .sdf-note code { font-size: 12px; overflow-wrap: anywhere; }
+.sdf-stage-tag { color: var(--info); font-weight: 700; }
+.sdf-note { margin: 0; font-size: 13.5px; }
+.sdf-note.is-bad { color: var(--bad); }
+.sdf-ok { color: var(--ok); }
+.sdf-bad { color: var(--bad); }
+
+/* numbers */
+.sdf-rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.sdf-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.sdf-row-label { font-size: 13px; font-weight: 600; }
+.sdf-row-result { font: 700 14px var(--mono); }
+.sdf-row-formula { flex-basis: 100%; font: 500 12px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+
+/* data */
+.sdf-fields { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.sdf-codes { display: flex; flex-wrap: wrap; gap: 6px; }
+.sdf-result { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; }
+
+/* scale and trade-offs */
+.sdf-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.sdf-step {
+  width: 100%; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  font-size: 13px; color: var(--text); background: color-mix(in srgb, var(--panel) 80%, transparent); border: 1px solid var(--line);
+}
+.sdf-step:hover { background: color-mix(in srgb, var(--hi) 6%, var(--panel)); }
+.sdf-step.is-now { border-color: var(--hi); box-shadow: 0 0 0 1px var(--hi); }
+.sdf-step.is-bad-now { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.sdf-step-title { font-weight: 700; font-size: 13.5px; }
+.sdf-step-cost, .sdf-step-deeper { color: var(--muted); }
+.sdf-step-num { font: 500 12px var(--mono); color: var(--info); }
+.sdf-step-say { color: var(--text); }
+.sdf-check { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.sdf-check label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.sdf-check input { margin-top: 3px; flex: none; }
+.sdf-copy { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

@@ -10,6 +10,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:practice": "node scripts/practice-smoke.mjs",
+    "drill": "node --disable-warning=ExperimentalWarning scripts/drill.mjs",
     "captions": "node scripts/captions.mjs",
     "sweep": "node scripts/sweep.mjs",
     "shot": "node scripts/shot.mjs",
@@ -19,10 +21,18 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
     "motion": "^13.4.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "sucrase": "^3.35.1"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

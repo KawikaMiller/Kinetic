@@ -1,0 +1,86 @@
+.rc { gap: 12px; }
+.rc .section-title { display: block; margin: 0; }
+.rc-code code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Resource cards: the colour is the state. */
+.rc-cards, .rc-slots, .rc-equiv, .rc-calls, .rc-throws, .rc-stack { list-style: none; margin: 0; padding: 0; }
+.rc-cards { display: flex; flex-flow: row wrap; gap: 10px; }
+.rc-card {
+  --c: var(--dim);
+  flex: 1 1 96px; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px;
+  border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c);
+  transition: border-color 0.3s, background 0.3s, color 0.3s;
+}
+.rc-card.is-held { --c: var(--info); }
+.rc-card.is-released { --c: var(--ok); }
+.rc-card.is-leaked, .rc-card.is-failed { --c: var(--bad); }
+.rc-card.is-failed { border-style: dashed; }
+.rc-card.is-leaked { background: color-mix(in srgb, var(--bad) 22%, transparent); }
+.rc-card.is-now { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hi) 55%, transparent); }
+.rc-card-name { font: 700 13px var(--font); }
+.rc-card-type { font: 500 11px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.rc-card-status { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.rc-equiv { display: flex; flex-direction: column; gap: 6px; }
+.rc-equiv li { display: flex; flex-flow: row wrap; gap: 8px; align-items: baseline; }
+.rc-equiv code { font: 500 12px var(--mono); color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+
+/* Leak at scale */
+.rc-slots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; max-width: 420px; }
+.rc-slot { aspect-ratio: 1.6; border-radius: 5px; background: color-mix(in srgb, var(--dim) 30%, transparent); border: 1px solid var(--dim); transition: background 0.25s, border-color 0.25s; }
+.rc-slot.is-open { background: var(--bad); border-color: var(--bad); }
+.rc-fail { margin: 0; font: 700 14px var(--mono); color: var(--bad); }
+.rc-fail.is-quiet { color: var(--muted); font-weight: 500; }
+
+/* Release order */
+.rc-stack { display: flex; flex-direction: column; gap: 8px; max-width: 460px; }
+.rc-plate {
+  --c: var(--dim);
+  display: flex; flex-flow: row wrap; gap: 4px 12px; align-items: baseline; padding: 12px 14px; border-radius: 12px;
+  border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c);
+  transition: border-color 0.3s, background 0.3s, color 0.3s;
+}
+.rc-plate.is-held { --c: var(--info); }
+.rc-plate.is-released { --c: var(--ok); }
+.rc-plate.is-exposed { --c: var(--bad); }
+.rc-plate.is-now { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hi) 55%, transparent); }
+.rc-plate code { font: 500 11px var(--mono); color: var(--muted); }
+.rc-plate-state { margin-left: auto; font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Dispose twice and hidden exception rows */
+.rc-calls, .rc-throws { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.rc-call, .rc-throw {
+  --c: var(--dim);
+  display: flex; flex-flow: row wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; border-radius: 12px;
+  border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--text);
+  transition: border-color 0.3s, background 0.3s;
+}
+.rc-call.is-ok, .rc-throw.is-caught { --c: var(--ok); }
+.rc-call.is-bad, .rc-throw.is-bad { --c: var(--bad); }
+.rc-throw.is-lost { --c: var(--dim); border-style: dashed; }
+.rc-throw.is-lost b { text-decoration: line-through; }
+.rc-call b, .rc-throw b { font: 700 13px var(--mono); color: var(--c); }
+.rc-call-result { margin-left: auto; font: 700 12px var(--mono); color: var(--c); }
+.rc-caller { margin: 0; font: 500 14px var(--font); color: var(--muted); }
+.rc-caller.is-ok b { color: var(--ok); }
+.rc-caller.is-bad b { color: var(--bad); }
+
+/* Finalizer timeline: 16 ticks, one cell each. */
+.rc-lane { display: flex; flex-direction: column; gap: 6px; }
+.rc-cells, .rc-axis { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+.rc-tick {
+  --c: var(--dim);
+  height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden;
+  font: 700 9px var(--mono); color: var(--on-fill); background: var(--c); transition: background 0.25s;
+}
+.rc-tick.is-future { background: color-mix(in srgb, var(--dim) 22%, transparent); }
+.rc-tick.is-idle { background: color-mix(in srgb, var(--dim) 22%, transparent); }
+.rc-tick.is-held { --c: var(--info); }
+.rc-tick.is-orphaned { --c: var(--bad); }
+.rc-tick.is-released { --c: var(--ok); }
+.rc-tick.is-held, .rc-tick.is-orphaned, .rc-tick.is-released { background: var(--c); }
+.rc-axis-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 500 10px var(--mono); color: var(--muted); border-radius: 4px; padding: 2px 0; }
+.rc-axis-cell i { font: 700 10px var(--mono); font-style: normal; color: var(--violet); min-height: 12px; }
+.rc-axis-cell.is-now { color: var(--hi); box-shadow: inset 0 0 0 1.5px var(--hi); }
+.rc-call span, .rc-throw span { font: 500 13px var(--font); color: var(--text); }
+.rc-call .rc-call-result { font: 700 12px var(--mono); color: var(--c); }

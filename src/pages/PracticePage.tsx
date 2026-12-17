@@ -1,0 +1,71 @@
+import { Link } from 'react-router-dom';
+import { usePageHeading } from '../components/usePageHeading';
+import { findTopic } from '../core/curriculum';
+import { useDrillProgress } from '../drills/progress';
+import { DRILLS, isDrillBuilt } from '../drills/registry';
+import { PHASES, type RoadmapItem } from '../drills/roadmap';
+import '../drills/ui/practice.css';
+
+type Status = 'solved' | 'attempted' | 'todo' | 'planned';
+const STATUS_LABEL: Record<Status, string> = { solved: 'Solved', attempted: 'In progress', todo: 'Not started', planned: 'Planned' };
+const STATUS_ICON: Record<Status, string> = { solved: '✓', attempted: '◐', todo: '○', planned: '·' };
+const KIND_LABEL = { build: 'build', 'write-up': 'write-up' } as const;
+
+export function PracticePage() {
+  const heading = usePageHeading('Practice');
+  const { records } = useDrillProgress();
+  const solved = DRILLS.filter((d) => records[d.id]?.solved).length;
+
+  const statusOf = (item: RoadmapItem): Status => {
+    if (!isDrillBuilt(item.id)) return 'planned';
+    const r = records[item.id];
+    return r?.solved ? 'solved' : r ? 'attempted' : 'todo';
+  };
+
+  return (
+    <div className="practice">
+      <header className="practice-head">
+        <p className="eyebrow">Hands-on</p>
+        <h1 ref={heading} tabIndex={-1}>
+          Practice by hand
+        </h1>
+        <p>
+          Watching is not the same as writing. Each drill pairs with the lesson that teaches its idea: watch the lesson, then solve the drill here in the browser, or in VS Code with the C# twin
+          in <code>practice/</code>. The drills run in order, each phase building on the one before.
+        </p>
+        <p className="practice-count">
+          {solved}/{DRILLS.length} built drills solved · {PHASES.flatMap((p) => p.items).length - DRILLS.length} more planned
+        </p>
+      </header>
+
+      {PHASES.map((phase) => (
+        <section key={phase.n} className="practice-phase" aria-labelledby={`phase-${phase.n}`}>
+          <h2 id={`phase-${phase.n}`}>
+            <span className="practice-phase-n">{phase.n}</span> {phase.name}
+          </h2>
+          <p className="practice-blurb">{phase.blurb}</p>
+          <ol className="practice-items">
+            {phase.items.map((item) => {
+              const status = statusOf(item);
+              const lesson = findTopic(item.lessonId);
+              return (
+                <li key={item.id} className={`practice-item is-${status}`}>
+                  <span className="practice-status" title={STATUS_LABEL[status]} aria-label={STATUS_LABEL[status]}>
+                    {STATUS_ICON[status]}
+                  </span>
+                  {status === 'planned' ? <span className="practice-title">{item.title}</span> : <Link className="practice-title" to={`/practice/${item.id}`}>{item.title}</Link>}
+                  {item.kind && item.kind !== 'drill' && <span className="practice-kind">{KIND_LABEL[item.kind]}</span>}
+                  {lesson && (
+                    <Link className="practice-lesson" to={`/lesson/${lesson.id}`}>
+                      {lesson.title}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -417,23 +417,47 @@ input[type='range']:focus-visible {
 .hero-label { fill: var(--text); font: 600 11px var(--mono); }
 .hero-packet { filter: drop-shadow(0 0 6px currentColor); }
 
-/* Track filter: "All" + four labelled family clusters. Sticky on desktop; on
-   narrow screens one non-sticky row that scrolls sideways inside itself. */
+/* Track filter: "All" + four labelled family clusters, in the page flow. Once it has scrolled away a one-row
+   strip (.tf-pin) pins under the top bar instead, so filtering costs one row of screen, not three.
+   On narrow screens the full filter is one row that scrolls sideways inside itself and nothing pins. */
 .track-filter {
   margin-bottom: 40px;
-  position: sticky;
-  top: 61px;
-  z-index: 10;
   padding: 12px 0;
-  background: linear-gradient(var(--bg) 80%, transparent);
 }
-.tf-scroll {
+.tf-pin-slot {
+  position: fixed;
+  top: 61px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.tf-pin {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px 18px;
+  gap: 4px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 7px clamp(16px, 4vw, 40px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 94%, transparent);
 }
+.tf-pin::-webkit-scrollbar { display: none; }
+.tf-pin .tf-chip { padding: 4px 8px; gap: 4px; font-size: 12px; }
+/* Desktop: "All tracks" on its own line, then one row per family, labels in one fixed column so the chips line up. */
+.tf-scroll {
+  display: grid;
+  gap: 10px;
+}
+.tf-all { justify-self: start; }
 .tf-family {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: center;
+}
+.tf-tracks {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -478,6 +502,8 @@ input[type='range']:focus-visible {
   border: 0;
   border-radius: 6px;
   padding: 4px 4px 4px 0;
+  justify-self: start;
+  text-align: left;
 }
 .tf-family-label:hover { color: var(--text); }
 .tf-family-label[aria-pressed='true'] { color: var(--accent-2); }
@@ -500,9 +526,12 @@ input[type='range']:focus-visible {
 .tier-planned-toggle:hover { color: var(--text); border-color: var(--faint); }
 
 @media (max-width: 900px) {
-  .track-filter { position: static; padding: 0; }
+  .track-filter { padding: 0; }
+  .tf-pin-slot { display: none; }
   .tf-scroll {
-    flex-wrap: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 18px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -511,7 +540,8 @@ input[type='range']:focus-visible {
     mask-image: linear-gradient(90deg, #000 88%, transparent);
   }
   .tf-scroll::-webkit-scrollbar { display: none; }
-  .tf-family { flex-wrap: nowrap; padding-left: 14px; border-left: 1px solid var(--line); }
+  .tf-family { display: flex; align-items: center; gap: 6px; padding-left: 14px; border-left: 1px solid var(--line); }
+  .tf-tracks { flex-wrap: nowrap; }
 }
 
 .tiers { display: flex; flex-direction: column; gap: 56px; }
@@ -991,3 +1021,21 @@ kbd {
     transition: none !important;
   }
 }
+
+/* ─── Top bar: practice link ───────────────────────────────────────── */
+.topbar-end { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.topbar-link:hover { color: var(--text); border-color: var(--line-2); }
+.topbar-link[aria-current='page'] { color: var(--text); border-color: var(--line-2); background: var(--panel); }
+.topbar-count { font: 600 12px var(--mono); color: var(--faint); }

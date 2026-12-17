@@ -70,6 +70,14 @@ on-screen snippets as real JS freely. Note that runtime execution needs `'unsafe
 strict Content Security Policy would break those lessons; comment every call site saying why
 it's safe.
 
+**The one exception: practice drills.** `src/drills` runs the learner's own solution code, typed into the browser
+editor, because that is the point of the feature. It is confined to `drills/runner/run.worker.ts`: a dedicated Web
+Worker (no DOM, no storage), one per run, terminated after the run or after `RUN_TIMEOUT_MS`, with network APIs
+removed before the code is evaluated. Learner code is never evaluated on the page itself, and nothing else in the
+app may do this. Drills are not lessons: they follow `src/drills/types.ts` (read its header), never ship solutions
+or pseudocode (`meta.hints` is two rungs: a question, then the concept), and every starter must fail every case.
+`practice/` holds the C# twins and the VS Code TypeScript workspace; read `practice/CLAUDE.md` before touching it.
+
 **Tier 3 lessons carry extra rules: read AC-0/T3 in `docs/tier3-plan.md` §3 before writing one.**
 Two to know by heart. A lesson that simulates nodes, messages, clocks or transactions tests its
 safety property as an invariant over at least 200 seeded fault schedules (delay, loss,
@@ -134,6 +142,8 @@ lessons are reviewed per `docs/tier4-review-protocol.md`.
 - `npm test`: Vitest over colocated `*.test.ts` files. Pure logic (`sim.ts`, `model.ts`,
   frame builders, core utilities) gets a test next to it; correctness claims a lesson makes
   ("round-trips for every value", "matches real JavaScript") are asserted here, not just eyeballed.
+- `npm run smoke:practice`: drives the practice pages (editor, worker, every outcome the results can show) in a
+  headless browser. Run it after touching `src/drills`, `DrillPage` or `PracticePage`; needs the dev server.
 - `npm run smoke`: loads every lesson in a headless browser and fails on console errors or
   missing structure. Needs the dev server running (`npm run dev`, on 127.0.0.1:5317 by default
   because another local app owns 5199). A second checkout (e.g. a git worktree) runs side by
