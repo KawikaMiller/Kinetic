@@ -22,13 +22,12 @@ public class LruCache<TKey, TValue> where TKey : notnull
 {
     private readonly Dictionary<TKey, LinkedListNode<(TKey Key, TValue Value)>> _map = [];
     private readonly LinkedList<(TKey Key, TValue Value)> _linkedList = new();
-    // private LinkedListNode<(TKey Key, TValue Value)> _mostRecentNodeAccessed;
     private readonly int _capacity;
 
     public LruCache(int capacity)
     {
-        if(capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity), "Capacity must be greater than 0");
-        
+        if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity), "Capacity must be greater than 0");
+
         _capacity = capacity;
     }
 
@@ -36,14 +35,18 @@ public class LruCache<TKey, TValue> where TKey : notnull
 
     public bool TryGet(TKey key, out TValue value)
     {
-        var wasNodeFound = _map.TryGetValue(key, out LinkedListNode<(TKey Key, TValue Value)> foundNode);
-        
-        if(wasNodeFound && foundNode != null)
+        // search for node in map by key
+        // if node was found, send node as out value
+        // and update its position on the linked list
+        if (_map.TryGetValue(key, out var foundNode))
         {
             value = foundNode.Value.Value;
-            // _mostRecentNodeAccessed = foundNode;
+            _linkedList.Remove(foundNode);
+            _linkedList.AddLast(foundNode);
             return true;
         }
+        // otherwise send default as out value
+        // make no changes to linked list
         else
         {
             value = default;
@@ -53,41 +56,33 @@ public class LruCache<TKey, TValue> where TKey : notnull
 
     public void Put(TKey key, TValue value)
     {
-        LinkedListNode<(TKey, TValue)> newNode = new((key, value));
 
-        if(Count == 0)
+        // if the node was found, the linked list node positions will be changed
+        // but we still need to update the value
+        if (TryGet(key, out _))
         {
-            _linkedList.AddFirst(newNode);
-            var canAddNode = _map.TryAdd(key, newNode);
-            if(!canAddNode)
-            {
-                _map[key] = newNode;
-            }
-            // _mostRecentNodeAccessed = newNode;
+            // so we update the value here
+            _map[key].ValueRef.Value = value;
         }
-        else if(Count < _capacity && _linkedList.Last != null)
-        {
-            _linkedList.AddAfter(_linkedList.Last, newNode);
-            var canAddNode = _map.TryAdd(key, newNode);
-            if(!canAddNode)
-            {
-                _map[key] = newNode;
-            }
-            // _mostRecentNodeAccessed = newNode;
-        }
+        // otherwise we need to check if capacity is full or not
         else
         {
-            var oldHead = _linkedList.First;
-            
-            _linkedList.RemoveFirst();
-            _linkedList.AddLast(newNode);
+            LinkedListNode<(TKey, TValue)> newNode = new((key, value));
 
-            _map.Remove(oldHead.Value.Key);
-            var canAddNode = _map.TryAdd(key, newNode);
-            if(!canAddNode)
+            if (Count < _capacity)
             {
-                _map[key] = newNode;
+                _linkedList.AddLast(newNode);
             }
+            else
+            {
+                var oldHead = _linkedList.First;
+
+                _linkedList.RemoveFirst();
+                _linkedList.AddLast(newNode);
+
+                _map.Remove(oldHead.Value.Key);
+            }
+            _map.Add(key, newNode);
         }
     }
 }
