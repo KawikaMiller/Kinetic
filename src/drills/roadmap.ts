@@ -95,7 +95,7 @@ export const PHASES: Phase[] = [
   {
     n: 6,
     name: 'Dynamic programming & more patterns',
-    blurb: 'Stop solving the same subproblem twice, then the patterns that finish the toolbox.',
+    blurb: 'Problems where a little thought saves a great deal of work, then the patterns that finish the toolbox.',
     items: [
       { id: 'climbing-stairs', title: 'Climbing Stairs', lessonId: 'dynamic-programming' },
       { id: 'house-robber', title: 'House Robber', lessonId: 'dynamic-programming' },
@@ -104,7 +104,7 @@ export const PHASES: Phase[] = [
       { id: 'jump-game', title: 'Jump Game', lessonId: 'greedy-algorithms' },
       { id: 'merge-intervals', title: 'Merge Intervals', lessonId: 'sweep-line' },
       { id: 'single-number', title: 'Single Number', lessonId: 'bit-manipulation' },
-      { id: 'quickselect', title: 'Quickselect', lessonId: 'quickselect' },
+      { id: 'quickselect', title: 'Kth Smallest Element', lessonId: 'quickselect' },
     ],
   },
   {

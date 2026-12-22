@@ -180,6 +180,19 @@ describe('runCases', () => {
     expect(stub.unimplemented).toBe(true);
   });
 
+  it('stops at the probe when that is already too slow, showing the probe input', async () => {
+    const calls: number[] = [];
+    const slow = (n: number) => {
+      calls.push(n);
+      const until = performance.now() + 20;
+      while (performance.now() < until);
+      return n;
+    };
+    const { results } = await runCases(slow, [callCase('big', [1000], 1000, { probe: { args: [5], budgetMs: 1 } })]);
+    expect(calls).toEqual([5]);
+    expect(results[0]).toMatchObject({ verdict: 'fail', input: '5' });
+  });
+
   it('summarises an empty run as not solved', async () => {
     expect(summarize([])).toMatchObject({ total: 0, solved: false });
   });
