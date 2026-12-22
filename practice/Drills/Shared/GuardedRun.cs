@@ -13,8 +13,9 @@ internal static class GuardedRun
     /// Runs <paramref name="body"/> with a time limit. The roomy stack lets deep recursion over a long input
     /// finish. Unbounded recursion still overflows, and that crashes the whole test host.
     /// </summary>
-    public static T Run<T>(Func<T> body)
+    public static T Run<T>(Func<T> body, TimeSpan? giveUpAfter = null)
     {
+        var limit = giveUpAfter ?? GiveUpAfter;
         T result = default!;
         ExceptionDispatchInfo? failure = null;
         var thread = new Thread(() =>
@@ -30,13 +31,13 @@ internal static class GuardedRun
         }, StackBytes)
         { IsBackground = true };
         thread.Start();
-        Assert.True(thread.Join(GiveUpAfter), $"Still running after {GiveUpAfter.TotalSeconds} seconds: does every loop end?");
+        Assert.True(thread.Join(limit), $"Still running after {limit.TotalSeconds} seconds: does every loop end?");
         failure?.Throw();
         return result;
     }
 
     /// <summary>As <see cref="Run{T}"/>, and also checks the call was quick and allocated next to nothing.</summary>
-    public static T RunLean<T>(Func<T> body)
+    public static T RunLean<T>(Func<T> body, TimeSpan? quickerThan = null)
     {
         var (result, allocated, elapsed) = Run(() =>
         {
@@ -45,8 +46,8 @@ internal static class GuardedRun
             var value = body();
             return (value, GC.GetAllocatedBytesForCurrentThread() - before, clock.Elapsed);
         });
-        Assert.True(elapsed < TimeSpan.FromSeconds(3), $"Took {elapsed.TotalMilliseconds:F0} ms: is something doing more work than it needs to?");
-        Assert.True(allocated < 64 * 1024, $"Allocated {allocated} bytes: the extra memory must not grow with the list.");
+        Assert.True(elapsed < (quickerThan ?? TimeSpan.FromSeconds(3)), $"Took {elapsed.TotalMilliseconds:F0} ms: is something doing more work than it needs to?");
+        Assert.True(allocated < 64 * 1024, $"Allocated {allocated} bytes: the extra memory must not grow with the input.");
         return result;
     }
 }
