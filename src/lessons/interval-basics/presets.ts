@@ -1,5 +1,5 @@
-import type { Interval } from '../sweep-line/intervals';
-import type { IntervalPreset } from '../sweep-line/presets';
+import type { IntervalPreset } from '../../core/intervalInput';
+import type { Interval } from '../../core/intervals';
 
 const iv = (...pairs: [number, number][]): Interval[] => pairs.map(([start, end]) => ({ start, end }));
 

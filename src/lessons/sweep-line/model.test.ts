@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { type Interval } from '../../core/intervals';
 import { mulberry32 } from '../../core/random';
-import { assignRooms, mergeIntervals, selectActivities, sweepOverlap, type Interval } from './intervals';
+import { assignRooms, selectActivities, sweepOverlap } from './intervals';
 import { bruteCrossings, crossingKey, sweepCrossings, type HSeg, type SegBug, type VSeg } from './segments';
-
-const GRID = 24;
 
 /** Random intervals on an integer grid (identical, nested and touching ones are common), or on half-integers. */
 function randomIntervals(seed: number, half = false): Interval[] {
@@ -25,18 +24,6 @@ function bruteMaxOverlap(iv: readonly Interval[]): number {
   return best;
 }
 
-/** The union on an integer grid: mark every unit cell, read off runs. */
-function gridUnion(iv: readonly Interval[]): [number, number][] {
-  const cells = new Array<boolean>(GRID + 1).fill(false);
-  for (const x of iv) for (let c = x.start; c < x.end; c++) cells[c] = true;
-  const runs: [number, number][] = [];
-  for (let c = 0; c <= GRID; c++) {
-    if (cells[c] && (c === 0 || !cells[c - 1])) runs.push([c, c]);
-    if (cells[c]) runs[runs.length - 1][1] = c + 1;
-  }
-  return runs;
-}
-
 describe('intervals against brute force', () => {
   it('max overlap from the sweep equals a brute-force count at every endpoint, on 500 seeded sets (identical, nested, touching, single)', () => {
     for (let seed = 0; seed < 500; seed++) {
@@ -56,14 +43,6 @@ describe('intervals against brute force', () => {
         }
       }
     }
-  });
-
-  it('merged intervals equal the union read off an integer grid, on 500 seeded sets; touching intervals join', () => {
-    for (let seed = 0; seed < 500; seed++) {
-      const iv = randomIntervals(seed);
-      expect(mergeIntervals(iv).merged.map((m) => [m.start, m.end]), `seed ${seed}`).toEqual(gridUnion(iv));
-    }
-    expect(mergeIntervals([{ start: 1, end: 3 }, { start: 3, end: 5 }]).merged).toEqual([{ start: 1, end: 5 }]);
   });
 
   it('the tie rule: end-first gives 2 and start-first 3 on [9,10), [10,11), [9.5,10.5)', () => {
@@ -95,7 +74,6 @@ describe('intervals against brute force', () => {
     const same = [0, 1, 2].map(() => ({ start: 2, end: 6 }));
     expect(sweepOverlap(same, 'end-first').max).toBe(3);
     expect(assignRooms(same).rooms).toBe(3);
-    expect(mergeIntervals(same).merged).toEqual([{ start: 2, end: 6 }]);
   });
 
   it('activity selection by earliest end picks a maximum set: it matches a brute force over every subset, for 300 seeded sets of up to 8', () => {

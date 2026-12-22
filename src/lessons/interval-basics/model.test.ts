@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { mergeIntervals, type Interval } from '../../core/intervals';
 import { mulberry32 } from '../../core/random';
-import { mergeIntervals, type Interval } from '../sweep-line/intervals';
 import { insertSteps, isTidy, overlapTest, scan, sharedPart, type Convention } from './model';
 
 const SIZE = 12;

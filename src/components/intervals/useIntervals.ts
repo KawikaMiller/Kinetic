@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { MAX_INTERVALS, TIME_MAX, dragInterval, formatIntervals, parseIntervals } from '../../core/intervalInput';
+import type { Interval } from '../../core/intervals';
 import type { DragSource } from '../../core/plot';
-import type { Interval } from './intervals';
-import { MAX_INTERVALS, TIME_MAX, formatIntervals, parseIntervals, dragInterval } from './presets';
 
 export interface IntervalsState {
   intervals: Interval[];

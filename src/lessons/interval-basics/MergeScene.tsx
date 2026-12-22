@@ -1,10 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { StageFrame } from '../../components/StageFrame';
+import { IntervalControls } from '../../components/intervals/IntervalControls';
+import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
+import { useIntervals } from '../../components/intervals/useIntervals';
 import { Legend, Stat, Stats, Toggle } from '../../components/ui';
 import { usePlayer } from '../../core/usePlayer';
-import { IntervalControls } from '../sweep-line/IntervalControls';
-import { Timeline } from '../sweep-line/Timeline';
-import { useIntervals } from '../sweep-line/useIntervals';
 import { scanFrames } from './frames';
 import { MERGE_PRESETS } from './presets';
 
@@ -58,7 +58,7 @@ export function MergeScene({ picker }: { picker: ReactNode }) {
       ]}
     >
       <div className="iv-stage stage-pad">
-        <Timeline
+        <IntervalTimeline
           intervals={state.intervals}
           tone={(i) => (f.current === i ? 'hi' : done.has(i) ? 'info' : 'dim')}
           extra={f.out}

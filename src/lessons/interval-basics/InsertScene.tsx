@@ -1,12 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { StageFrame } from '../../components/StageFrame';
+import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
 import { ChipButton, Hint, Legend, Stat, Stats } from '../../components/ui';
+import { dragInterval } from '../../core/intervalInput';
+import { INTERVAL_NAMES as NAMES, span, type Interval } from '../../core/intervals';
 import type { DragSource } from '../../core/plot';
 import { usePlayer } from '../../core/usePlayer';
-import { NAMES, span } from '../sweep-line/frames';
-import type { Interval } from '../sweep-line/intervals';
-import { dragInterval } from '../sweep-line/presets';
-import { Timeline } from '../sweep-line/Timeline';
 import { insertFrames, sameList } from './frames';
 import { isTidy, type Phase } from './model';
 import { INSERT_LIST, INSERT_PRESETS } from './presets';
@@ -87,7 +86,7 @@ export function InsertScene({ picker }: { picker: ReactNode }) {
       ]}
     >
       <div className="iv-stage stage-pad">
-        <Timeline
+        <IntervalTimeline
           intervals={[...list, added]}
           lanes={[...list.map(() => 0), 1]}
           laneCount={2}

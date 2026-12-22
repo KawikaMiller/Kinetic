@@ -1,5 +1,4 @@
-import { mergeIntervals } from '../sweep-line/intervals';
-import { span } from '../sweep-line/frames';
+import { mergeIntervals, span } from '../../core/intervals';
 import { insertSteps, scan } from './model';
 import { INSERT_LIST, INSERT_PRESETS, MERGE_PRESETS, PAIR_PRESETS } from './presets';
 

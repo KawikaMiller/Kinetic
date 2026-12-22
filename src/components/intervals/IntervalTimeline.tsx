@@ -1,10 +1,9 @@
-import { Plot2D, Points, Polygon, VLine } from '../../components/Plot2D';
+import { Plot2D, Points, Polygon, VLine } from '../Plot2D';
 import type { DragSource } from '../../core/plot';
-import { WideRegion } from '../../components/WideRegion';
+import { WideRegion } from '../WideRegion';
 import type { Tone } from '../../core/tone';
-import { NAMES } from './frames';
-import type { Interval } from './intervals';
-import { TIME_MAX } from './presets';
+import { TIME_MAX } from '../../core/intervalInput';
+import { INTERVAL_NAMES as NAMES, type Interval } from '../../core/intervals';
 
 const LANE_PX = 30;
 const PLOT_PAD_PX = 64;
@@ -17,7 +16,7 @@ const TIMELINE_W = 680;
  * Intervals as bars on a time axis, one lane each (or lanes given by `lanes`), with a draggable handle on each end and an optional
  * sweep line. `extra` is a row of output bars drawn in the last lane. Handles only exist when `onDrag` is given.
  */
-export function Timeline({
+export function IntervalTimeline({
   intervals, lanes, laneCount, tone, now, onDrag, extra, extraTone = 'ok', ariaLabel,
 }: {
   intervals: readonly Interval[];

@@ -1,6 +1,6 @@
 import type { LessonModule } from '../../core/types';
-import { FACTS as F } from './facts';
 import { Stage } from './Stage';
+import { FACTS as F } from './facts';
 
 const lesson: LessonModule = {
   Stage,

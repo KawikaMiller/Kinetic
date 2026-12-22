@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { StageFrame } from '../../components/StageFrame';
+import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
+import { useIntervals } from '../../components/intervals/useIntervals';
 import { ChipButton, Hint, Legend, Segmented, Stat, Stats } from '../../components/ui';
-import { span } from '../sweep-line/frames';
-import { Timeline } from '../sweep-line/Timeline';
-import { useIntervals } from '../sweep-line/useIntervals';
+import { span } from '../../core/intervals';
 import { sameList } from './frames';
 import { overlapTest, sharedPart, type Convention } from './model';
 import { PAIR_PRESETS } from './presets';
@@ -74,7 +74,7 @@ export function OverlapScene({ picker }: { picker: ReactNode }) {
       ]}
     >
       <div className="iv-stage stage-pad">
-        <Timeline
+        <IntervalTimeline
           intervals={state.intervals}
           tone={(i) => (i === 0 ? 'info' : 'violet')}
           extra={shared ? [shared] : []}

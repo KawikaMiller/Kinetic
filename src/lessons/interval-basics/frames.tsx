@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { joinList, plural } from '../../core/format';
+import { INTERVAL_NAMES as NAMES, span, mergeIntervals, type Interval } from '../../core/intervals';
 import { createRecorder } from '../../core/recorder';
 import type { Frame } from '../../core/types';
-import { NAMES, span } from '../sweep-line/frames';
-import { mergeIntervals, type Interval } from '../sweep-line/intervals';
 import { insertSteps, scan, type Phase, type ScanOptions } from './model';
 
 const hl = (v: ReactNode, tone = '') => <span className={`hl ${tone}`.trim()}>{v}</span>;

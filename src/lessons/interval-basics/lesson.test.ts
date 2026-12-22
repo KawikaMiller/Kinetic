@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_INTERVALS, TIME_MAX } from '../../core/intervalInput';
 import { expectCaption } from '../../core/testing/captions';
 import { sceneElements, sharedSceneComponents } from '../../core/testing/sceneKeys';
-import { MAX_INTERVALS, TIME_MAX } from '../sweep-line/presets';
 import { FACTS } from './facts';
 import { insertFrames, scanFrames } from './frames';
 import lesson from './index';

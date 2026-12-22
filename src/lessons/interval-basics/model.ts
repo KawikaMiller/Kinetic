@@ -1,4 +1,4 @@
-import type { Interval } from '../sweep-line/intervals';
+import type { Interval } from '../../core/intervals';
 
 /** Whether touching ends count: half-open [start, end) says no, closed [start, end] says yes. */
 export type Convention = 'half-open' | 'closed';

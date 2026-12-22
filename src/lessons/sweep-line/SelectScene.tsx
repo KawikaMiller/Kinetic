@@ -1,12 +1,12 @@
 import { useMemo, type ReactNode } from 'react';
 import { StageFrame } from '../../components/StageFrame';
+import { IntervalControls } from '../../components/intervals/IntervalControls';
+import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
+import { useIntervals } from '../../components/intervals/useIntervals';
 import { Legend, Provenance, ProvenanceRow, Stat, Stats } from '../../components/ui';
 import { usePlayer } from '../../core/usePlayer';
 import { selectFrames } from './frames';
-import { IntervalControls } from './IntervalControls';
 import { OPENING, SELECT_PRESETS } from './presets';
-import { Timeline } from './Timeline';
-import { useIntervals } from './useIntervals';
 
 const STEP_MS = 800;
 
@@ -46,7 +46,7 @@ export function SelectScene({ picker }: { picker: ReactNode }) {
       ]}
     >
       <div className="sw-stage stage-pad">
-        <Timeline
+        <IntervalTimeline
           intervals={state.intervals}
           tone={(i) => (f.current === i ? 'hi' : chosen.has(i) ? 'ok' : 'dim')}
           now={f.current === null ? null : state.intervals[f.current].end}
