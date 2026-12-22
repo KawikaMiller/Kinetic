@@ -58,6 +58,9 @@ const red = (s) => paint(31, s);
 const yellow = (s) => paint(33, s);
 const dim = (s) => paint(2, s);
 
+// A promise the learner's code rejects and nobody awaits must not take the runner (or --watch) down with it.
+process.on('unhandledRejection', (error) => console.error(red(`Unhandled rejection: ${error instanceof Error ? error.message : error}`)));
+
 let runNumber = 0;
 async function runOnce() {
   console.log(`${paint(1, meta.title)} ${dim(`(${path.relative(ROOT, file)})`)}`);
@@ -78,7 +81,7 @@ async function runOnce() {
   let results;
   let summary;
   try {
-    ({ results, summary } = runCases(subject, cases, { capture }));
+    ({ results, summary } = await runCases(subject, cases, { capture }));
   } finally {
     console.log = realLog;
   }

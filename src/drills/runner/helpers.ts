@@ -1,5 +1,5 @@
 import type { Case } from '../types.ts';
-import { AssertionFailure, assertKit } from './assert.ts';
+import { AssertionFailure } from './assert.ts';
 import { deepEqual } from './deepEqual.ts';
 import { formatArgs } from './format.ts';
 
@@ -76,8 +76,8 @@ export function throwsCase(name: string, args: Maybe<unknown[]>): Case {
 }
 
 /** A case written as a free-form test body (for classes and multi-step scenarios). */
-export function scenario(name: string, body: (subject: unknown, t: typeof assertKit) => void): Case {
-  return { name, run: body };
+export function scenario(name: string, body: Case['run'], input?: Case['input']): Case {
+  return { name, input, run: body };
 }
 
 /** Builds `new Subject(...args)` for a class drill, with a readable error when it isn't one. */
