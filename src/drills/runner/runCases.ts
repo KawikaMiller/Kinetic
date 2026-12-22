@@ -89,9 +89,10 @@ export async function runCases(subject: unknown, cases: readonly Case[], options
   return { results, summary: summarize(results) };
 }
 
-export function summarize(results: readonly CaseResult[]): RunSummary {
+/** `total` is the drill's case count; pass it when `results` may stop short of it. */
+export function summarize(results: readonly CaseResult[], total = results.length): RunSummary {
   const passed = results.filter((r) => r.verdict === 'pass').length;
   const failed = results.filter((r) => r.verdict === 'fail').length;
   const errored = results.filter((r) => r.verdict === 'error').length;
-  return { total: results.length, passed, failed, errored, solved: results.length > 0 && passed === results.length };
+  return { total, passed, failed, errored, solved: total > 0 && passed === total };
 }

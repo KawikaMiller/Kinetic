@@ -90,7 +90,8 @@ export interface CaseResult {
 }
 
 export type RunEvent =
-  | { type: 'compiled' }
+  /** `total` is how many cases the drill has, so a run stopped partway is never mistaken for a whole one. */
+  | { type: 'compiled'; total: number }
   | { type: 'start'; index: number; name: string }
   | { type: 'case'; result: CaseResult }
   | { type: 'done' };

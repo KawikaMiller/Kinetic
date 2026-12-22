@@ -196,4 +196,9 @@ describe('runCases', () => {
   it('summarises an empty run as not solved', async () => {
     expect(summarize([])).toMatchObject({ total: 0, solved: false });
   });
+
+  it('does not call a run that stopped partway solved, however well it was going', () => {
+    const passed = { index: 0, name: 'first', verdict: 'pass' as const, output: [], ms: 0 };
+    expect(summarize([passed], 3)).toMatchObject({ total: 3, passed: 1, solved: false });
+  });
 });
