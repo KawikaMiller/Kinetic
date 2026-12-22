@@ -42,6 +42,14 @@ const every: PipeOptions[] = [1, 3, Infinity].flatMap((capacity) =>
 );
 
 describe('pipeline', () => {
+  /** .NET 10, capacity 1, a ReadAsync already pending: TryWrite(1) leaves Count at 0 and TryWrite(2) succeeds. */
+  it('hands an item straight to a waiting consumer without using a buffer slot', () => {
+    const first = runPipe({ capacity: 1, mode: 'Wait', every: 3, takes: 1, complete: true })[1];
+    expect(first.events).toEqual([{ kind: 'handoff', item: 1 }]);
+    expect(first.buffer.items).toEqual([]);
+    expect(first.working).toBe(1);
+  });
+
   it('never holds more than the capacity and loses no item, for every setting', () => {
     for (const o of every) {
       for (const f of runPipe(o)) {
@@ -81,14 +89,25 @@ describe('state machine steps', () => {
   it('goes -1, 0, -1, -2 and moves to the heap only when it has to wait', () => {
     const states = machineSteps('pending').map((s) => s.state).filter((s, i, a) => s !== a[i - 1]);
     expect(states).toEqual([-1, 0, -1, -2]);
-    expect(machineSteps('done').every((s) => s.home === 'stack')).toBe(true);
+    expect(machineSteps('done').map((s) => s.home)).toEqual(['stack', 'stack', 'stack', 'stack', 'gone']);
     expect(machineSteps('done').some((s) => s.state === 0)).toBe(false);
     expect(machineSteps('pending').at(-1)!.task).toBe('done');
   });
 
-  it('highlights lines that exist, and the sum matches', () => {
+  it('reports priceTask as pending only until the method is resumed', () => {
+    expect(machineSteps('done').every((s) => s.priceTask === 'completed')).toBe(true);
+    for (const s of machineSteps('pending')) {
+      expect(s.priceTask).toBe(['resume', 'getResult', 'finish'].includes(s.id) ? 'completed' : 'pending');
+    }
+  });
+
+  it('highlights the lines each step talks about, and the sum matches', () => {
+    const says: Record<string, string> = {
+      enter: 'new TotalAsyncStateMachine', check: 'IsCompleted', park: 'AwaitUnsafeOnCompleted', return: 'return m.builder.Task',
+      resume: 'a = saved', getResult: 'GetResult', skip: 'GetResult', finish: 'SetResult',
+    };
     for (const s of [...machineSteps('pending'), ...machineSteps('done')]) {
-      for (const l of s.machine) expect(MACHINE_CODE[l]).toBeDefined();
+      expect(s.machine.map((l) => MACHINE_CODE[l]).join('\n')).toContain(says[s.id]);
     }
     expect(PRICE + FEE).toBe(42);
   });

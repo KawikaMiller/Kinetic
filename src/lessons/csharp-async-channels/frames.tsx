@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { plural } from '../../core/format';
 import type { Frame } from '../../core/types';
 import {
   ITEM_COUNT, contextSteps, machineSteps, runPipe,
@@ -24,11 +25,13 @@ function machineCaption(step: MachineStep, input: PriceInput): ReactNode {
         ? <>The caller gets a task that is already completed. An await on it will not suspend either.</>
         : <>MoveNext returns, the stub returns the pending task, and the thread is free. <code>fee</code> survives because it is a field, not a stack local.</>;
     case 'resume':
-      return <>Later the price task completes and <code>MoveNext</code> is called again, here on a thread-pool thread (no context). <code>state == 0</code> sends it past the first half.</>;
+      return <>Later the price task completes and <code>MoveNext</code> is called again. With no context it usually runs right on the thread that completed that task, often a pool thread. <code>state == 0</code> sends it past the first half.</>;
     case 'getResult':
       return <><code>GetResult()</code> hands back the value (or rethrows the failure right here, which is why try/catch around an await works).</>;
     case 'finish':
-      return <><code>state = -2</code>, then <code>SetResult(42)</code> completes the returned task, which wakes whoever awaited it.</>;
+      return input === 'done'
+        ? <><code>state = -2</code>, then <code>SetResult(42)</code> completes the task before anyone has it, so there is nobody to wake.</>
+        : <><code>state = -2</code>, then <code>SetResult(42)</code> completes the returned task, which wakes whoever awaited it.</>;
   }
 }
 
@@ -61,7 +64,7 @@ const CONTEXT_CAPTIONS: Record<ContextVariant, ReactNode[]> = {
   ],
   server: [
     <>An ASP.NET Core endpoint. A pool thread runs it, and there is no <code>SynchronizationContext</code> at all.</>,
-    <>With nothing to capture, the continuation is simply handed to the thread pool when the delay ends.</>,
+    <>With nothing to capture, the rest of the method runs on whichever thread completes the delay: here a pool thread.</>,
     <><code>.Result</code> blocks the request&rsquo;s thread.</>,
     <>Another pool thread runs the rest of <code>GetAsync</code> and completes the task.</>,
     <>It finishes, so the classic deadlock cannot happen here. But each waiting request held a thread for nothing; under load the pool runs short (starvation).</>,
@@ -75,7 +78,7 @@ export function contextFrames(v: ContextVariant): ContextView[] {
 function eventText(e: PipeEvent, o: PipeOptions): string {
   switch (e.kind) {
     case 'start':
-      return `${o.capacity === Infinity ? 'An unbounded channel' : `A channel bounded at ${o.capacity}`}: the producer offers an item every ${o.every === 1 ? 'tick' : `${o.every} ticks`}, the consumer needs ${o.takes} tick${o.takes === 1 ? '' : 's'} for each.`;
+      return `${o.capacity === Infinity ? 'An unbounded channel' : `A channel bounded at ${o.capacity}`}: the producer offers an item every ${o.every === 1 ? 'tick' : plural(o.every, 'tick')}, the consumer needs ${plural(o.takes, 'tick')} for each.`;
     case 'write':
       return `#${e.item} is buffered.`;
     case 'handoff':

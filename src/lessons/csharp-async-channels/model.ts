@@ -1,6 +1,7 @@
 /**
- * The lesson's three models. None of this runs C#: each one is checked against behaviour
- * recorded from small .NET 10 programs (see model.test.ts for what was observed).
+ * The lesson's three models, all scripted or simulated: nothing here runs C#. The state machine
+ * follows the decompiled .NET 10 Release build, and the context outcomes and channel keep/drop
+ * rules follow small .NET 10 programs, whose results model.test.ts records.
  */
 
 /* ---------- the state machine ---------- */
@@ -16,8 +17,14 @@ export const SOURCE_CODE = [
 
 /** Condensed from the decompiled Release build: names shortened, attributes and plumbing left out. */
 export const MACHINE_CODE = [
+  'Task<int> TotalAsync(Task<int> priceTask) {   // now only a stub',
+  '  var m = new TotalAsyncStateMachine { priceTask = priceTask, state = -1 };',
+  '  m.builder = AsyncTaskMethodBuilder<int>.Create();',
+  '  m.builder.Start(ref m);                     // runs MoveNext',
+  '  return m.builder.Task;',
+  '}',
   'struct TotalAsyncStateMachine : IAsyncStateMachine {',
-  '  int state = -1;          // -1 running, 0 waiting, -2 finished',
+  '  int state;               // -1 running, 0 waiting, -2 finished',
   '  AsyncTaskMethodBuilder<int> builder;',
   '  Task<int> priceTask;  int fee;  TaskAwaiter<int> saved;',
   '  void MoveNext() {',
@@ -46,8 +53,9 @@ export interface MachineStep {
   source: number[];
   machine: number[];
   state: -1 | 0 | -2;
-  /** Where the state machine lives. */
-  home: 'stack' | 'heap';
+  /** Where the state machine lives; 'gone' once a never-boxed one's stack frame has returned. */
+  home: 'stack' | 'heap' | 'gone';
+  priceTask: 'pending' | 'completed';
   fee: number | null;
   savedAwaiter: boolean;
   task: 'none' | 'pending' | 'done';
@@ -58,28 +66,30 @@ export interface MachineStep {
 
 export function machineSteps(input: PriceInput): MachineStep[] {
   const calling = ['caller', 'TotalAsync (stub)'];
+  const priceTask = input === 'done' ? 'completed' : 'pending';
   const moving = [...calling, 'MoveNext'];
-  const base = { state: -1 as const, home: 'stack' as const, fee: null, savedAwaiter: false, task: 'none' as const };
+  const base = { state: -1 as const, home: 'stack' as const, priceTask, fee: null, savedAwaiter: false, task: 'none' as const } satisfies Partial<MachineStep>;
   const enter: MachineStep = { ...base, id: 'enter', source: [0], machine: [1, 2, 3], stack: calling };
-  const check: MachineStep = { ...base, id: 'check', source: [2, 3], machine: [6, 7, 8, 9], fee: FEE, stack: moving };
+  const check: MachineStep = { ...base, id: 'check', source: [2, 3], machine: [12, 13, 14, 15], fee: FEE, stack: moving };
   if (input === 'done') {
     return [
       enter,
       check,
-      { ...check, id: 'skip', source: [3], machine: [15] },
-      { ...check, id: 'finish', source: [4], machine: [16], state: -2, task: 'done' },
-      { ...check, id: 'return', source: [], machine: [], state: -2, task: 'done', stack: ['caller'] },
+      { ...check, id: 'skip', source: [3], machine: [21] },
+      { ...check, id: 'finish', source: [4], machine: [22], state: -2, task: 'done' },
+      { ...check, id: 'return', source: [], machine: [4], home: 'gone', state: -2, task: 'done', stack: ['caller'] },
     ];
   }
-  const parked = { state: 0 as const, home: 'heap' as const, fee: FEE, savedAwaiter: true, task: 'pending' as const };
+  const parked = { state: 0 as const, home: 'heap' as const, priceTask, fee: FEE, savedAwaiter: true, task: 'pending' as const } satisfies Partial<MachineStep>;
+  const resumed = { ...parked, state: -1 as const, priceTask: 'completed' as const, savedAwaiter: false, stack: ['completing thread', 'MoveNext'] };
   return [
     enter,
     check,
-    { ...parked, id: 'park', source: [3], machine: [10, 11, 12], stack: moving },
-    { ...parked, id: 'return', source: [3], machine: [], stack: ['caller'] },
-    { ...parked, id: 'resume', source: [3], machine: [14], state: -1, savedAwaiter: false, stack: ['thread pool', 'MoveNext'] },
-    { ...parked, id: 'getResult', source: [3, 4], machine: [15], state: -1, savedAwaiter: false, stack: ['thread pool', 'MoveNext'] },
-    { ...parked, id: 'finish', source: [4], machine: [16], state: -2, savedAwaiter: false, task: 'done', stack: ['thread pool', 'MoveNext'] },
+    { ...parked, id: 'park', source: [3], machine: [16, 17, 18], stack: moving },
+    { ...parked, id: 'return', source: [3], machine: [4], stack: ['caller'] },
+    { ...resumed, id: 'resume', source: [3], machine: [20] },
+    { ...resumed, id: 'getResult', source: [3, 4], machine: [21] },
+    { ...resumed, id: 'finish', source: [4], machine: [22], state: -2, task: 'done' },
   ];
 }
 
@@ -165,7 +175,7 @@ export function contextSteps(v: ContextVariant): ContextStep[] {
   const click: ContextStep = { lines: [3], main: { status: 'running', doing: 'the handler calls GetAsync()' }, rest: null, pool: null, task: 'none' };
   const awaiting: ContextStep = { lines: [9], main: { status: 'running', doing: 'GetAsync reaches await, returns a pending task' }, rest: 'delay', pool: null, task: 'pending' };
   const blocked: ContextStep = { lines: [3], main: { status: 'blocked', doing: 'stuck in .Result' }, rest: 'delay', pool: null, task: 'pending' };
-  const woken = (lines: number[]): ContextStep => ({ lines, main: { status: 'running', doing: '.Result returns, Show(n) runs' }, rest: 'done', pool: null, task: 'done' });
+  const woken = (lines: number[]): ContextStep => ({ lines, main: { status: 'running', doing: v === 'server' ? '.Result returns; the handler returns n' : '.Result returns, Show(n) runs' }, rest: 'done', pool: null, task: 'done' });
   if (v === 'block') {
     return [
       click,
@@ -255,7 +265,6 @@ export type PipeEvent =
   | { kind: 'hang' };
 
 export interface PipeFrame {
-  tick: number;
   buffer: Buffer;
   /** The item the consumer is working on. */
   working: number | null;
@@ -281,7 +290,7 @@ export function runPipe(o: PipeOptions): PipeFrame[] {
   let peak = 0;
   const processed: number[] = [];
   const frames: PipeFrame[] = [
-    { tick: 0, buffer, working, processed: [], produced, completed, ended: false, blockedTicks, peak, events: [{ kind: 'start' }] },
+    { buffer, working, processed: [], produced, completed, ended: false, blockedTicks, peak, events: [{ kind: 'start' }] },
   ];
   const takeNext = (events: PipeEvent[]) => {
     if (working !== null) return;
@@ -333,7 +342,7 @@ export function runPipe(o: PipeOptions): PipeFrame[] {
     const hung = drained && !o.complete;
     if (ended) events.push({ kind: 'end' });
     if (hung) events.push({ kind: 'hang' });
-    frames.push({ tick, buffer, working, processed: [...processed], produced, completed, ended, blockedTicks, peak, events });
+    frames.push({ buffer, working, processed: [...processed], produced, completed, ended, blockedTicks, peak, events });
     if (ended || hung) return frames;
   }
 }

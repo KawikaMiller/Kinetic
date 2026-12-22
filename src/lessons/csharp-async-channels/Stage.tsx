@@ -4,12 +4,13 @@ import { CallStackPanel } from '../../components/CallStackPanel';
 import { CodePanel } from '../../components/CodePanel';
 import { useScenePicker } from '../../components/ScenePicker';
 import { StageFrame } from '../../components/StageFrame';
-import { Hint, Legend, Segmented, Stat, Stats, Toggle } from '../../components/ui';
+import { Hint, Legend, Provenance, ProvenanceRow, Segmented, Stat, Stats, Toggle } from '../../components/ui';
+import { plural } from '../../core/format';
 import { SPRING } from '../../core/motion';
 import { usePlayer } from '../../core/usePlayer';
 import { contextFrames, machineFrames, pipeFrames } from './frames';
 import {
-  CONTEXT_CODE, FEE, FULL_MODES, MACHINE_CODE, PRICE, SOURCE_CODE, hasContext,
+  CONTEXT_CODE, FEE, FULL_MODES, ITEM_COUNT, MACHINE_CODE, PRICE, SOURCE_CODE, hasContext,
   type ContextStep, type ContextVariant, type FullMode, type MachineStep, type PipeFrame, type PriceInput,
 } from './model';
 import './styles.css';
@@ -79,6 +80,7 @@ function MachineScene({ picker }: { picker: ReactNode }) {
           </div>
           <MachineBox step={step} />
         </div>
+        <ProvenanceRow><Provenance kind="scripted">a scripted walk-through: no C# runs here</Provenance></ProvenanceRow>
         <Hint block>
           Shown is the Release build, where the state machine is a struct; a Debug build makes it a class. Names are shortened from forms such as{' '}
           <code>&lt;TotalAsync&gt;d__0</code>. Small results such as 1 reuse a cached completed task; {PRICE + FEE} does not.
@@ -91,7 +93,7 @@ function MachineScene({ picker }: { picker: ReactNode }) {
 function MachineBox({ step }: { step: MachineStep }) {
   const fields = [
     ['state', String(step.state)],
-    ['priceTask', step.id === 'getResult' || step.id === 'finish' || step.state === -2 ? `completed, ${PRICE}` : step.task === 'none' ? 'given' : 'pending'],
+    ['priceTask', step.priceTask === 'completed' ? `completed, ${PRICE}` : 'pending'],
     ['fee', step.fee === null ? '0 (not set)' : String(step.fee)],
     ['saved', step.savedAwaiter ? 'awaiter' : 'empty'],
   ];
@@ -112,6 +114,7 @@ function MachineBox({ step }: { step: MachineStep }) {
           </div>
         ))}
       </div>
+      {step.home === 'gone' && <p className="cac-gone">The struct went away with the stub&apos;s stack frame.</p>}
       <div className={`cac-task is-${step.task}`}>Task&lt;int&gt;: {task}</div>
     </div>
   );
@@ -153,6 +156,7 @@ function ContextScene({ picker }: { picker: ReactNode }) {
           <CodePanel className="cac-code" title="Code" lines={CONTEXT_CODE[variant]} active={step.lines} />
           <ContextBoard step={step} variant={variant} />
         </div>
+        <ProvenanceRow><Provenance kind="scripted">a scripted walk-through: no C# runs here</Provenance></ProvenanceRow>
         <Hint block>
           WPF, WinForms, MAUI and classic ASP.NET install a context; console apps and ASP.NET Core do not. Task.Delay stands in for real I/O. No thread sits and waits
           for it: a timer or the operating system reports when it is done.
@@ -220,7 +224,7 @@ function ChannelScene({ picker }: { picker: ReactNode }) {
           <Stat label="Processed" value={state.processed.length} color="var(--ok)" />
           <Stat label="Dropped" value={state.buffer.dropped.length} color={state.buffer.dropped.length ? 'var(--bad)' : undefined} />
           <Stat label="Most buffered" value={state.peak} />
-          <Stat label="Producer suspended" value={`${state.blockedTicks} ticks`} />
+          <Stat label="Producer suspended" value={plural(state.blockedTicks, 'tick')} />
         </Stats>
       }
       legend={
@@ -241,15 +245,16 @@ function ChannelScene({ picker }: { picker: ReactNode }) {
           {bounded && <Segmented label="FullMode" value={mode} onChange={setMode} options={FULL_MODES.map((m) => ({ value: m, label: m }))} />}
         </>,
         <>
-          <Segmented label="Producer offers every" value={every} onChange={setEvery} options={SPEEDS.map((s) => ({ value: s, label: s === 1 ? '1 tick' : `${s} ticks` }))} />
-          <Segmented label="Consumer needs" value={takes} onChange={setTakes} options={SPEEDS.map((s) => ({ value: s, label: s === 1 ? '1 tick' : `${s} ticks` }))} />
+          <Segmented label="Producer offers every" value={every} onChange={setEvery} options={SPEEDS.map((s) => ({ value: s, label: plural(s, 'tick') }))} />
+          <Segmented label="Consumer needs" value={takes} onChange={setTakes} options={SPEEDS.map((s) => ({ value: s, label: plural(s, 'tick') }))} />
           <Toggle label="Writer.Complete()" value={complete} onChange={setComplete} off="Forgotten" on="Called" />
         </>,
       ]}
     >
       <div className="cac stage-pad">
-        <CodePanel title="One producer, one consumer, running at the same time" lines={channelCode(capacity, mode, complete)} />
+        <CodePanel title="One producer, one consumer" lines={channelCode(capacity, mode, complete)} />
         <Pipe state={state} capacity={capacity} />
+        <ProvenanceRow><Provenance kind="simulated">a tick-by-tick model: no C# runs here</Provenance></ProvenanceRow>
         <Hint block>
           Ticks are illustrative: the model only reproduces which items a .NET channel keeps, drops or makes the writer wait for. TryWrite never waits: on a full
           channel in Wait mode it returns false, and ignoring that loses the item.
@@ -263,14 +268,17 @@ function channelCode(capacity: number, mode: FullMode, complete: boolean): strin
   const create = capacity === Infinity
     ? ['var channel = Channel.CreateUnbounded<int>();']
     : ['var channel = Channel.CreateBounded<int>(new BoundedChannelOptions(' + capacity + ')', `    { FullMode = BoundedChannelFullMode.${mode} });`];
+  const write = ['foreach (var job in jobs)', '    await channel.Writer.WriteAsync(job);'];
+  const body = complete ? ['try', '{', ...write.map((l) => `    ${l}`), '}', 'finally { channel.Writer.Complete(); }'] : write;
   return [
     ...create,
-    '// producer',
-    'foreach (var job in jobs) await channel.Writer.WriteAsync(job);',
-    complete ? 'channel.Writer.Complete();' : '// (no Complete call)',
-    '// consumer',
+    'var producer = Task.Run(async () =>   // its own task',
+    '{',
+    ...body.map((l) => `    ${l}`),
+    '});',
     'await foreach (var job in channel.Reader.ReadAllAsync())',
     '    await HandleAsync(job);',
+    'await producer;                       // surface its errors',
   ];
 }
 
@@ -281,7 +289,7 @@ function Item({ n, tone }: { n: number; tone: 'info' | 'hi' | 'orange' | 'ok' | 
 function Pipe({ state, capacity }: { state: PipeFrame; capacity: number }) {
   const { items, waiting, dropped } = state.buffer;
   const slots = capacity === Infinity ? Math.max(items.length, 1) : capacity;
-  const producer = waiting !== null ? 'suspended in WriteAsync' : state.completed ? 'completed the writer' : 'producing';
+  const producer = waiting !== null ? 'suspended in WriteAsync' : state.completed ? 'completed the writer' : state.produced === ITEM_COUNT ? 'finished; writer still open' : 'producing';
   const consumer = state.working !== null ? 'processing' : state.ended ? 'loop ended' : 'awaiting an item';
   return (
     <div className="cac-pipe">
