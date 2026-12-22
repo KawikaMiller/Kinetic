@@ -70,7 +70,7 @@ describe.each(DRILLS.map((d) => [d.id, d] as const))('drill %s', (id, meta) => {
     expect(source, 'starter.ts').not.toBeNull();
     const exported = evaluateModule(transpile(source!));
     expect(Object.keys(exported)).toContain(meta.entry);
-    const { results, summary } = runCases(exported[meta.entry], casesOf(id));
+    const { results, summary } = await runCases(exported[meta.entry], casesOf(id));
     // Every case, including the "must throw" ones, must report the stub as unimplemented: a case
     // that passes against an empty stub proves nothing about the learner's code.
     expect(results.filter((r) => !r.unimplemented).map((r) => `${r.name}: ${r.verdict} ${r.message ?? ''}`)).toEqual([]);

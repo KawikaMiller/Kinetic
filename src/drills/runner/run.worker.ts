@@ -56,7 +56,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     const log = capture.log;
     self.console = { ...realConsole, log, info: log, warn: log, error: log, debug: log };
     try {
-      runCases(exported[entry], cases, { capture, onEvent: post });
+      await runCases(exported[entry], cases, { capture, onEvent: post });
     } finally {
       self.console = realConsole;
     }

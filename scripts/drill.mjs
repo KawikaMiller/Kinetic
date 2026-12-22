@@ -58,6 +58,9 @@ const red = (s) => paint(31, s);
 const yellow = (s) => paint(33, s);
 const dim = (s) => paint(2, s);
 
+// A promise the learner's code rejects and nobody awaits must not take the runner (or --watch) down with it.
+process.on('unhandledRejection', (error) => console.error(red(`Unhandled rejection: ${error instanceof Error ? error.message : error}`)));
+
 let runNumber = 0;
 async function runOnce() {
   console.log(`${paint(1, meta.title)} ${dim(`(${path.relative(ROOT, file)})`)}`);
@@ -74,25 +77,29 @@ async function runOnce() {
     console.log(red(`\nYour file didn't load: ${error instanceof Error ? error.message : error}`));
     return false;
   }
+  const report = (r) => {
+    const mark = r.verdict === 'pass' ? green('✓') : r.verdict === 'fail' ? red('✗') : yellow('!');
+    realLog(`  ${mark} ${r.name} ${dim(`${r.ms} ms`)}`);
+    if (r.verdict !== 'pass' && !r.unimplemented) {
+      if (r.input) realLog(dim(`      input   ${r.input}`));
+      if (r.message) realLog(`      ${r.verdict === 'fail' ? 'result ' : 'threw  '} ${r.message}`);
+    }
+    for (const line of r.output) realLog(dim(`      | ${line}`));
+  };
+  // Each result prints as it arrives, so a case that runs for a long time is the one after the last line.
+  const onEvent = (event) => {
+    if (event.type === 'case') report(event.result);
+  };
   console.log = capture.log;
   let results;
   let summary;
   try {
-    ({ results, summary } = runCases(subject, cases, { capture }));
+    ({ results, summary } = await runCases(subject, cases, { capture, onEvent }));
   } finally {
     console.log = realLog;
   }
 
   const stubOnly = results.every((r) => r.unimplemented);
-  for (const r of results) {
-    const mark = r.verdict === 'pass' ? green('✓') : r.verdict === 'fail' ? red('✗') : yellow('!');
-    console.log(`  ${mark} ${r.name} ${dim(`${r.ms} ms`)}`);
-    if (r.verdict !== 'pass' && !stubOnly) {
-      if (r.input) console.log(dim(`      input   ${r.input}`));
-      if (r.message) console.log(`      ${r.verdict === 'fail' ? 'result ' : 'threw  '} ${r.message}`);
-    }
-    for (const line of r.output) console.log(dim(`      | ${line}`));
-  }
   console.log(
     stubOnly
       ? yellow('\nNothing to check yet: the starter still says "Not implemented".')

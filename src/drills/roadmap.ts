@@ -42,7 +42,7 @@ export const PHASES: Phase[] = [
   {
     n: 2,
     name: 'Stacks, queues & searching',
-    blurb: 'Last-in-first-out thinking, then halving the search space instead of walking it.',
+    blurb: 'Order matters: what goes in, what comes out, and finding things without looking at everything.',
     items: [
       { id: 'valid-parentheses', title: 'Valid Parentheses', lessonId: 'stack-queue' },
       { id: 'daily-temperatures', title: 'Daily Temperatures', lessonId: 'monotonic-stack' },
@@ -50,14 +50,14 @@ export const PHASES: Phase[] = [
       { id: 'queue-from-stacks', title: 'Queue from Two Stacks', lessonId: 'amortized-analysis' },
       { id: 'binary-search', title: 'Binary Search', lessonId: 'binary-search' },
       { id: 'search-rotated-array', title: 'Search in a Rotated Array', lessonId: 'binary-search' },
-      { id: 'min-eating-speed', title: 'Binary Search on the Answer', lessonId: 'binary-search' },
+      { id: 'min-eating-speed', title: 'Minimum Eating Speed', lessonId: 'binary-search' },
       { id: 'merge-sort', title: 'Merge Sort from Scratch', lessonId: 'sorting' },
     ],
   },
   {
     n: 3,
     name: 'Linked lists & your first build',
-    blurb: 'Pointer surgery, then the classic that combines a hash map with a list.',
+    blurb: 'Rewire lists in place, then build your first cache.',
     items: [
       { id: 'reverse-linked-list', title: 'Reverse a Linked List', lessonId: 'linked-list-pointers' },
       { id: 'merge-two-lists', title: 'Merge Two Sorted Lists', lessonId: 'linked-list-pointers' },
@@ -95,7 +95,7 @@ export const PHASES: Phase[] = [
   {
     n: 6,
     name: 'Dynamic programming & more patterns',
-    blurb: 'Stop solving the same subproblem twice, then the patterns that finish the toolbox.',
+    blurb: 'Problems where a little thought saves a great deal of work, then the patterns that finish the toolbox.',
     items: [
       { id: 'climbing-stairs', title: 'Climbing Stairs', lessonId: 'dynamic-programming' },
       { id: 'house-robber', title: 'House Robber', lessonId: 'dynamic-programming' },
@@ -104,7 +104,7 @@ export const PHASES: Phase[] = [
       { id: 'jump-game', title: 'Jump Game', lessonId: 'greedy-algorithms' },
       { id: 'merge-intervals', title: 'Merge Intervals', lessonId: 'sweep-line' },
       { id: 'single-number', title: 'Single Number', lessonId: 'bit-manipulation' },
-      { id: 'quickselect', title: 'Quickselect', lessonId: 'quickselect' },
+      { id: 'quickselect', title: 'Kth Smallest Element', lessonId: 'quickselect' },
     ],
   },
   {

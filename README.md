@@ -25,7 +25,7 @@ that teaches its idea. Solve a drill in the browser editor (TypeScript, tests ru
 
 ```sh
 npm run drill -- two-sum --watch     # TypeScript, same tests, file in practice/ts/
-cd practice && dotnet test           # the C# twins, in practice/Drills/
+cd practice && dotnet test --filter Phase=1   # the C# twins, in practice/Drills/ (unstarted drills fail by design)
 ```
 
 Drills live in `src/drills/<id>/` (`meta.ts`, `cases.ts`, `starter.ts`); the order is `src/drills/roadmap.ts`.

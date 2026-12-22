@@ -43,7 +43,10 @@ Open the drill's Kinetic lesson first (`/#/lesson/<lessonId>`, the roadmap says 
 then do the drill cold. Use the lesson's quiz for explain-back.
 
 ## Commands
-- `dotnet test` (from `practice/`), `dotnet test --filter "FullyQualifiedName~Name"`
+- `dotnet test --filter "FullyQualifiedName~Name"` (from `practice/`): one drill
+- `dotnet test --filter Phase=1`: every drill test class in a phase. A plain `dotnet test` also runs the drills
+  you haven't started, which fail by design. Every new test class gets `[Trait("Phase", "N")]`; the classes
+  from before 2026-12-21 have no trait, so run those by name.
 - `npm run drill -- <id> [--watch]` (from the Kinetic repo root): the TypeScript twin of a drill, against `ts/<id>.ts`
 
 ## Session shape (about 2 hrs)

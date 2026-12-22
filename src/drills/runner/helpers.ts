@@ -1,5 +1,5 @@
 import type { Case } from '../types.ts';
-import { AssertionFailure, assertKit } from './assert.ts';
+import { AssertionFailure } from './assert.ts';
 import { deepEqual } from './deepEqual.ts';
 import { formatArgs } from './format.ts';
 
@@ -13,6 +13,11 @@ interface CallOptions {
   keepsInputs?: boolean;
   /** For scale checks: fail when the call takes longer than this many ms. */
   budgetMs?: number;
+  /**
+   * A smaller input run first under its own tight budget, so a far too slow solution fails in moments
+   * instead of starting on the big one and never finishing. Only its time is checked.
+   */
+  probe?: { args: Maybe<unknown[]>; budgetMs: number };
 }
 
 /** Default allowance for a "must not be quadratic" case. Generous: a linear solution needs a few ms. */
@@ -49,6 +54,12 @@ export function callCase(name: string, args: Maybe<unknown[]>, expected: Maybe<u
     input: () => shown ?? formatArgs(resolve(args)),
     run(subject, t) {
       const fn = callable(subject);
+      if (options.probe) {
+        const small = resolve(options.probe.args);
+        shown = formatArgs(small);
+        withinBudget(options.probe.budgetMs, () => fn(...small));
+        shown = undefined;
+      }
       const argList = resolve(args);
       shown = formatArgs(argList);
       const before = options.keepsInputs ? structuredClone(argList) : null;
@@ -76,8 +87,8 @@ export function throwsCase(name: string, args: Maybe<unknown[]>): Case {
 }
 
 /** A case written as a free-form test body (for classes and multi-step scenarios). */
-export function scenario(name: string, body: (subject: unknown, t: typeof assertKit) => void): Case {
-  return { name, run: body };
+export function scenario(name: string, body: Case['run'], input?: Case['input']): Case {
+  return { name, input, run: body };
 }
 
 /** Builds `new Subject(...args)` for a class drill, with a readable error when it isn't one. */

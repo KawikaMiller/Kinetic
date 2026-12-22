@@ -4,6 +4,20 @@
 /** The one "no value yet" placeholder. */
 export const NA = '–';
 
+/** Digits kept when clearing float noise before rounding: enough to keep real digits, too few to keep the error. */
+const NOISE_FREE_DIGITS = 15;
+
+/**
+ * `x` to `dp` decimals with ties rounded away from zero, as done by hand. `toFixed` rounds the stored
+ * binary value, so a figure that is exactly 0.49255 but held as 0.4925499999… would print as 0.4925.
+ */
+export function fixedHalfUp(x: number, dp: number): string {
+  if (!Number.isFinite(x)) return String(x);
+  const scale = 10 ** dp;
+  const scaled = Number((Math.abs(x) * scale).toPrecision(NOISE_FREE_DIGITS));
+  return ((Math.sign(x) * Math.round(scaled)) / scale).toFixed(dp);
+}
+
 /** Seconds as '1.2s' at one second and above, '340ms' below. */
 export function duration(seconds: number): string {
   return seconds >= 1 ? `${seconds.toFixed(1)}s` : `${Math.round(seconds * 1000)}ms`;
