@@ -21,6 +21,7 @@ const rows: [string, string, number][] = [
   ['A single space', ' ', 1],
   ['Upper and lower case differ', 'aAbB', 4],
   ['Digits', '1231245', 5],
+  ['Letters outside plain English', 'ñandúñ', 5],
 ];
 
 export default [

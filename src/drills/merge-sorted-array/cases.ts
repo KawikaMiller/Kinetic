@@ -4,7 +4,7 @@ import { formatArgs } from '../runner/format.ts';
 
 type Merge = (nums1: number[], m: number, nums2: number[], n: number) => void;
 
-const LARGE = 200_000;
+const LARGE = 600_000;
 const range = (length: number, f: (i: number) => number) => Array.from({ length }, (_, i) => f(i));
 
 /** [name, nums1 (slots included), m, nums2, what nums1 must hold afterwards] */

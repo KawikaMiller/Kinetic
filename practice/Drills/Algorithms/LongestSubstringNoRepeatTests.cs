@@ -24,6 +24,7 @@ public class LongestSubstringNoRepeatTests
     [InlineData(" ", 1)]
     [InlineData("aAbB", 4)]       // upper and lower case differ
     [InlineData("1231245", 5)]
+    [InlineData("ñandúñ", 5)]      // letters outside plain English
     public void Solve_ReturnsLength(string s, int expected) =>
         Assert.Equal(expected, LongestSubstringNoRepeat.Solve(s));
 

@@ -13,7 +13,7 @@ namespace Drills.Algorithms;
 ///
 /// - Push 5, 3, 7: GetMin() -> 3. Pop twice: GetMin() -> 5.
 ///
-/// - Every operation, GetMin included, must be O(1). The biggest tests push 100,000 values.
+/// - Every operation, GetMin included, must be O(1). The biggest tests push 1,000,000 values.
 /// - Values may be negative and may repeat.
 /// - You may use System.Collections.Generic types.
 ///

@@ -16,9 +16,9 @@ namespace Drills.Algorithms;
 /// - Whatever sits in the empty slots is meaningless: often 0, but do not rely on that.
 /// - Real values may be negative, zero or repeated.
 /// - Do not change nums2.
-/// - It has to be O(m + n): the biggest tests have m = n = 200,000.
-/// - Use O(1) extra space, so no copies of either array. (The tests cannot check this one; your
-///   review will.)
+/// - It has to be O(m + n): the biggest tests have m = n = 600,000. The tests cannot tell O(m + n)
+///   from sorting everything: check it yourself, or ask for a code review.
+/// - Use O(1) extra space, so no copies of either array.
 ///
 /// Before coding, answer in chat: what is the simplest correct solution, and what does it cost in
 /// time and space? Since you write into nums1, which values are at risk of being lost?

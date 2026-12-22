@@ -5,8 +5,15 @@ namespace Drills.Algorithms;
 [Trait("Phase", "2")]
 public class MinStackTests
 {
-    private const int Large = 100_000;
-    private const int BudgetMs = 3000;
+    private const int Large = 1_000_000;
+    private const int BudgetMs = 2000;
+
+    /// <summary>Looks at the clock now and then, so that a run far over budget stops early.</summary>
+    private static void CheckClock(Stopwatch clock, int i)
+    {
+        if (i % 1024 == 0)
+            Assert.True(clock.ElapsedMilliseconds < BudgetMs, $"took over {BudgetMs} ms");
+    }
 
     private static MinStack Filled(params int[] values)
     {
@@ -154,6 +161,7 @@ public class MinStackTests
         var clock = Stopwatch.StartNew();
         for (var i = 0; i < Large; i++)
         {
+            CheckClock(clock, i);
             stack.Push(i);
             if (stack.GetMin() != 0) wrong++;
         }
@@ -170,9 +178,14 @@ public class MinStackTests
         var stack = new MinStack();
         var wrong = 0;
         var clock = Stopwatch.StartNew();
-        for (var i = Large; i > 0; i--) stack.Push(i);
+        for (var i = Large; i > 0; i--)
+        {
+            CheckClock(clock, i);
+            stack.Push(i);
+        }
         for (var expected = 1; expected <= Large; expected++)
         {
+            CheckClock(clock, expected);
             if (stack.GetMin() != expected) wrong++;
             if (stack.Pop() != expected) wrong++;
         }

@@ -38,7 +38,7 @@ function stackSupply() {
   return {
     createStack,
     created: () => stacks.length,
-    held: () => stacks.reduce((sum, items) => sum + items.length, 0),
+    held: () => stacks.flat().sort((a, b) => a - b),
     moves: () => moves,
   };
 }
@@ -51,12 +51,11 @@ function create(subject: unknown) {
 
 /** Generous: the limit is on the total, so it only trips when the cost per item grows with the queue. */
 const MOVES_PER_ITEM = 6;
+const MAX_STACKS = 2;
 
 function fewMoves(t: Assert, moves: number, enqueued: number) {
-  t.ok(
-    moves <= MOVES_PER_ITEM * enqueued,
-    `${moves} stack pushes and pops for ${enqueued} items enqueued is more than a constant amount per item`,
-  );
+  const limit = MOVES_PER_ITEM * enqueued;
+  t.equal(Math.max(moves, limit), limit, `stack pushes and pops for ${enqueued} items enqueued, limit ${limit}`);
 }
 
 export default [
@@ -132,24 +131,30 @@ export default [
   }),
   scenario('Items live in at most two stacks', (subject, t) => {
     const { queue, supply } = create(subject);
-    const check = (size: number) => {
-      t.equal(supply.held(), size, `items held in your stacks when ${size} are queued`);
-      t.ok(supply.created() <= 2, `createStack was called ${supply.created()} times`);
+    /** What the queue should hold, front first. */
+    const queued: number[] = [];
+    const check = (step: string) => {
+      t.equal(supply.held(), [...queued].sort((a, b) => a - b), `values held in your stacks after ${step}`);
+      t.equal(Math.max(supply.created(), MAX_STACKS), MAX_STACKS, `calls to createStack, at most ${MAX_STACKS} allowed`);
     };
-    for (let i = 1; i <= 4; i++) {
-      queue.enqueue(i);
-      check(i);
-    }
-    queue.peek();
-    check(4);
-    queue.dequeue();
-    check(3);
-    queue.enqueue(5);
-    check(4);
-    for (let left = 3; left >= 0; left--) {
-      queue.dequeue();
-      check(left);
-    }
+    const enqueue = (v: number) => {
+      queue.enqueue(v);
+      queued.push(v);
+      check(`enqueue(${v})`);
+    };
+    const dequeue = () => {
+      const expected = queued.shift();
+      t.equal(queue.dequeue(), expected, 'dequeue');
+      check(`dequeue() of ${expected}`);
+    };
+    for (const v of [1, 2, 3, 4]) enqueue(v);
+    t.equal(queue.peek(), 1, 'peek');
+    check('peek()');
+    dequeue();
+    enqueue(5);
+    dequeue();
+    enqueue(6);
+    while (queued.length > 0) dequeue();
   }),
   scenario('Cost: fill, then drain', (subject, t) => {
     const { queue, supply } = create(subject);

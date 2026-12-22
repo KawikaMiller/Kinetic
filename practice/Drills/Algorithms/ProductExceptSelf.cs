@@ -11,7 +11,8 @@ namespace Drills.Algorithms;
 /// - [5]               -> [1]   (the product of no numbers)
 /// - []                -> []
 ///
-/// - Do not use division. (The tests cannot check this one; your review will.)
+/// - Do not use division. (The tests cannot check this one:
+///   check it yourself, or ask for a code review.)
 /// - It has to be O(n): the biggest tests have 200,000 numbers.
 /// - The product of any selection of elements of nums fits in an int.
 /// - Do not change nums.

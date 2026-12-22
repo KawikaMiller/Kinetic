@@ -26,7 +26,7 @@ export default {
   ],
   hints: [
     'A stack hands items back in reverse order. What do you get if you reverse them a second time?',
-    'One stack for arrivals and one for departures: refill the departure side only when it is empty, so each item moves across once (amortised analysis).',
+    'Give one stack to arrivals and one to departures, and think about the amortised cost of moving items between them.',
   ],
   csharp: 'practice/Drills/Algorithms/QueueFromStacks.cs',
 } satisfies DrillMeta;

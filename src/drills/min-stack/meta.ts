@@ -17,7 +17,7 @@ export default {
     { call: 'new MinStack().getMin()', returns: 'throws' },
   ],
   constraints: [
-    'Every operation, `getMin` included, must be O(1). The biggest tests push 100,000 values.',
+    'Every operation, `getMin` included, must be O(1). The biggest tests push 1,000,000 values.',
     'Values may be negative and may repeat.',
     'Standard library collections are fine.',
   ],

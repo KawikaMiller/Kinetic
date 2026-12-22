@@ -1,5 +1,5 @@
 import type { Case } from '../types.ts';
-import { construct, scenario, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
+import { construct, scenario, withinBudget } from '../runner/helpers.ts';
 
 interface Stack {
   readonly size: number;
@@ -9,7 +9,15 @@ interface Stack {
   getMin(): number;
 }
 
-const LARGE = 100_000;
+const LARGE = 1_000_000;
+const BUDGET_MS = 2000;
+/** How often a large case looks at the clock, so that one far over budget stops early. */
+const CLOCK_EVERY = 1024;
+
+const stopwatch = () => {
+  const started = performance.now();
+  return (i: number) => i % CLOCK_EVERY === 0 && performance.now() - started > BUDGET_MS;
+};
 
 const create = (subject: unknown) => construct<Stack>(subject);
 const filled = (subject: unknown, ...values: number[]) => {
@@ -112,8 +120,9 @@ export default [
   scenario('Large: reading the minimum of a deep stack', (subject, t) => {
     const s = create(subject);
     let wrong = 0;
-    withinBudget(SCALE_BUDGET_MS, () => {
-      for (let i = 0; i < LARGE; i++) {
+    withinBudget(BUDGET_MS, () => {
+      const outOfTime = stopwatch();
+      for (let i = 0; i < LARGE && !outOfTime(i); i++) {
         s.push(i);
         if (s.getMin() !== 0) wrong++;
       }
@@ -124,9 +133,10 @@ export default [
   scenario('Large: popping the minimum again and again', (subject, t) => {
     const s = create(subject);
     let wrong = 0;
-    withinBudget(SCALE_BUDGET_MS, () => {
-      for (let i = LARGE; i > 0; i--) s.push(i);
-      for (let expected = 1; expected <= LARGE; expected++) {
+    withinBudget(BUDGET_MS, () => {
+      const outOfTime = stopwatch();
+      for (let i = LARGE; i > 0 && !outOfTime(i); i--) s.push(i);
+      for (let expected = 1; expected <= LARGE && !outOfTime(expected); expected++) {
         if (s.getMin() !== expected) wrong++;
         if (s.pop() !== expected) wrong++;
       }

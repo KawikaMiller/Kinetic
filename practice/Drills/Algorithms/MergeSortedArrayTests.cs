@@ -5,7 +5,9 @@ namespace Drills.Algorithms;
 [Trait("Phase", "1")]
 public class MergeSortedArrayTests
 {
-    private const int Large = 200_000;
+    private const int Large = 600_000;
+    /// <summary>Far less than a copy of either array, which would be millions of bytes.</summary>
+    private const int MaxAllocatedBytes = 100_000;
     private const int BudgetMs = 3000;
 
     [Theory]
@@ -48,12 +50,15 @@ public class MergeSortedArrayTests
         var nums2 = Enumerable.Range(0, Large).Select(second).ToArray();
         var original2 = (int[])nums2.Clone();
 
+        var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
         var clock = Stopwatch.StartNew();
         MergeSortedArray.Merge(nums1, Large, nums2, Large);
         clock.Stop();
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
 
         Assert.Equal(Enumerable.Range(0, 2 * Large), nums1);
         Assert.Equal(original2, nums2);
         Assert.True(clock.ElapsedMilliseconds < BudgetMs, $"took {clock.ElapsedMilliseconds} ms");
+        Assert.True(allocated < MaxAllocatedBytes, $"allocated {allocated} bytes: the merge should need O(1) extra space");
     }
 }

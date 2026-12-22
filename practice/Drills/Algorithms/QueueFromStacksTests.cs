@@ -5,6 +5,7 @@ public class QueueFromStacksTests
 {
     /// <summary>Generous: the limit is on the total, so it only trips when the cost per item grows.</summary>
     private const int MovesPerItem = 6;
+    private const int MaxStacks = 2;
 
     /// <summary>Stacks handed to one queue, with a shared count of the pushes and pops made on them.</summary>
     private sealed class StackSupply
@@ -13,7 +14,7 @@ public class QueueFromStacksTests
 
         public int Moves { get; private set; }
         public int Created => _stacks.Count;
-        public int Held => _stacks.Sum(s => s.Count);
+        public int[] Held => _stacks.SelectMany(s => s.Items).Order().ToArray();
 
         public QueueFromStacks<int>.IStack Create()
         {
@@ -26,6 +27,7 @@ public class QueueFromStacksTests
         {
             private readonly Stack<int> _items = new();
 
+            public IEnumerable<int> Items => _items;
             public int Count => _items.Count;
 
             public void Push(int item)
@@ -166,29 +168,41 @@ public class QueueFromStacksTests
     public void Items_LiveInAtMostTwoStacks()
     {
         var (queue, supply) = Create();
+        var queued = new List<int>(); // what the queue should hold, front first
 
-        void Check(int size)
+        void Check(string step)
         {
-            Assert.Equal(size, supply.Held);
-            Assert.True(supply.Created <= 2, $"createStack was called {supply.Created} times");
+            var expected = queued.Order().ToArray();
+            var held = supply.Held;
+            Assert.True(
+                expected.SequenceEqual(held),
+                $"values held in your stacks after {step}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", held)}]");
+            Assert.True(supply.Created <= MaxStacks, $"createStack was called {supply.Created} times, at most {MaxStacks} allowed");
         }
 
-        for (var i = 1; i <= 4; i++)
+        void Enqueue(int value)
         {
-            queue.Enqueue(i);
-            Check(i);
+            queue.Enqueue(value);
+            queued.Add(value);
+            Check($"Enqueue({value})");
         }
-        queue.Peek();
-        Check(4);
-        queue.Dequeue();
-        Check(3);
-        queue.Enqueue(5);
-        Check(4);
-        for (var left = 3; left >= 0; left--)
+
+        void Dequeue()
         {
-            queue.Dequeue();
-            Check(left);
+            var expected = queued[0];
+            queued.RemoveAt(0);
+            Assert.Equal(expected, queue.Dequeue());
+            Check($"Dequeue() of {expected}");
         }
+
+        foreach (var v in new[] { 1, 2, 3, 4 }) Enqueue(v);
+        Assert.Equal(1, queue.Peek());
+        Check("Peek()");
+        Dequeue();
+        Enqueue(5);
+        Dequeue();
+        Enqueue(6);
+        while (queued.Count > 0) Dequeue();
     }
 
     [Fact]
