@@ -9,6 +9,7 @@ import { scanFrames } from './frames';
 import { MERGE_PRESETS } from './presets';
 
 const STEP_MS = 1100;
+const JOIN_HINT = 'Touching intervals join. With [start, end) they share no time but cover one unbroken stretch; with both ends included they share a point, so they join either way. Drag a handle or type the list.';
 
 /** Scene 2: one pass against the last block, with the two classic bugs behind switches. */
 export function MergeScene({ picker }: { picker: ReactNode }) {
@@ -54,11 +55,12 @@ export function MergeScene({ picker }: { picker: ReactNode }) {
           <Toggle label="Sort by start" value={sorted} onChange={setSorted} />
           <Toggle label="When joining, end =" value={keepLaterEnd} onChange={setKeepLaterEnd} off="newest end" on="later end" />
         </>,
-        <IntervalControls key="list" state={state} presets={MERGE_PRESETS} />,
+        <IntervalControls key="list" state={state} presets={MERGE_PRESETS} hint={JOIN_HINT} />,
       ]}
     >
       <div className="iv-stage stage-pad">
         <IntervalTimeline
+          fit
           intervals={state.intervals}
           tone={(i) => (f.current === i ? 'hi' : done.has(i) ? 'info' : 'dim')}
           extra={f.out}

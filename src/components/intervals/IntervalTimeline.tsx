@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useMeasure } from '../../core/useMeasure';
 import { Plot2D, Points, Polygon, VLine } from '../Plot2D';
 import type { DragSource } from '../../core/plot';
 import { WideRegion } from '../WideRegion';
@@ -11,13 +13,15 @@ const BAR_HALF = 0.3;
 const MIN_HEIGHT = 150;
 /** Wide enough that a one-hour bar is still a readable block; a phone scrolls sideways inside the stage. */
 const TIMELINE_W = 680;
+/** The narrowest plot `fit` draws: the whole 0 to 24 axis inside a 390px phone's stage. */
+const FIT_MIN_W = 300;
 
 /**
  * Intervals as bars on a time axis, one lane each (or lanes given by `lanes`), with a draggable handle on each end and an optional
  * sweep line. `extra` is a row of output bars drawn in the last lane. Handles only exist when `onDrag` is given.
  */
 export function IntervalTimeline({
-  intervals, lanes, laneCount, tone, now, onDrag, extra, extraTone = 'ok', ariaLabel,
+  intervals, lanes, laneCount, tone, now, onDrag, extra, extraTone = 'ok', ariaLabel, fit = false,
 }: {
   intervals: readonly Interval[];
   /** Lane of each interval (default: its own position). */
@@ -29,16 +33,21 @@ export function IntervalTimeline({
   extra?: readonly Interval[];
   extraTone?: Tone;
   ariaLabel: string;
+  /** Narrow the plot to the space there is, so the whole axis shows on a phone instead of scrolling sideways. */
+  fit?: boolean;
 }) {
+  const host = useRef<HTMLDivElement>(null);
+  const room = useMeasure(host, (el) => el.clientWidth);
+  const width = fit && room ? Math.min(TIMELINE_W, Math.max(FIT_MIN_W, room)) : TIMELINE_W;
   const count = (laneCount ?? intervals.length) + (extra ? 1 : 0);
   const y = (lane: number) => count - lane;
   const bar = (x: Interval, lane: number): [number, number][] => [
     [x.start, y(lane) - BAR_HALF], [x.end, y(lane) - BAR_HALF], [x.end, y(lane) + BAR_HALF], [x.start, y(lane) + BAR_HALF],
   ];
-  return (
-    <WideRegion minWidth={TIMELINE_W} label="Timeline: scroll sideways to see all of it">
+  const plot = (
+    <WideRegion minWidth={fit ? FIT_MIN_W : TIMELINE_W} label="Timeline: scroll sideways to see all of it">
     <Plot2D
-      width={TIMELINE_W}
+      width={width}
       x={{ domain: [0, TIME_MAX], label: 'time (hours)', ticks: 6 }}
       y={{ domain: [0.4, count + 0.6], tickValues: [] }}
       height={Math.max(MIN_HEIGHT, count * LANE_PX + PLOT_PAD_PX)}
@@ -61,4 +70,5 @@ export function IntervalTimeline({
     </Plot2D>
     </WideRegion>
   );
+  return fit ? <div ref={host} className="interval-fit">{plot}</div> : plot;
 }

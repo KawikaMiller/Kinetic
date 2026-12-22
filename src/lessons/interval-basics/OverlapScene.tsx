@@ -75,6 +75,7 @@ export function OverlapScene({ picker }: { picker: ReactNode }) {
     >
       <div className="iv-stage stage-pad">
         <IntervalTimeline
+          fit
           intervals={state.intervals}
           tone={(i) => (i === 0 ? 'info' : 'violet')}
           extra={shared ? [shared] : []}

@@ -87,6 +87,7 @@ export function InsertScene({ picker }: { picker: ReactNode }) {
     >
       <div className="iv-stage stage-pad">
         <IntervalTimeline
+          fit
           intervals={[...list, added]}
           lanes={[...list.map(() => 0), 1]}
           laneCount={2}

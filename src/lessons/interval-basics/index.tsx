@@ -6,7 +6,7 @@ const lesson: LessonModule = {
   Stage,
   summary: {
     tldr: 'Two intervals overlap when each starts before the other ends; sort a list by start and one pass can merge it.',
-    what: 'An interval is a start and an end: a booking, a shift, a range of line numbers. Here they are half-open, [start, end), so one ending at 10 and one starting at 10 do not overlap. Merging a list means finding the blocks of time it covers, where intervals that touch join into one block. Sorting by start means only the last block can reach the next interval. Inserting into a list that is already sorted and merged needs no sort at all.',
+    what: 'An interval is a start and an end: a booking, a shift, a range of line numbers. Here they are half-open, [start, end), so one ending at 10 and one starting at 10 do not overlap. Merging a list means finding the blocks of time it covers, where intervals that touch join into one block. Problems that include both ends, [start, end], join them too, because touching intervals then share a point. Sorting by start means only the last block can reach the next interval. Inserting into a list that is already sorted and merged needs no sort at all.',
     analogy: 'Painting stretches of a fence, left to right. Each new stretch either continues the wet paint you just laid or starts after a bare gap, so you only ever look back one stretch.',
     useCases: [
       'Calendars: does this booking clash, and when is someone busy',
