@@ -34,6 +34,7 @@ export default [
     [row(2, 'Ada', 0, 0), row(3, 'Bo', 0, 0), row(1, 'Cy', 0, 0)],
     keeps,
   ),
+  callCase('Names are in plain character order', [[customer(1, 'bo'), customer(2, 'Cy')], [], 0], [row(2, 'Cy', 0, 0), row(1, 'bo', 0, 0)]),
   callCase('Orders with no matching customer are ignored', [[customer(1, 'Ada')], [order(1, 99, 500), order(2, null, 700), order(3, 1, 5)], 0], [row(1, 'Ada', 1, 5)]),
   callCase('minTotal includes a total equal to it', [PEOPLE, ORDERS, 750], [row(2, 'Bo', 1, 900), row(1, 'Ada', 2, 750)]),
   callCase('minTotal is about the whole total, not one order', [PEOPLE, ORDERS, 600], [row(2, 'Bo', 1, 900), row(1, 'Ada', 2, 750)]),
@@ -49,6 +50,6 @@ export default [
       99_995,
     ],
     [row(20_000, 'C20000', 5, 100_000), row(19_999, 'C19999', 5, 99_995)],
-    { budgetMs: 3000 },
+    { budgetMs: 500 },
   ),
 ] satisfies Case[];

@@ -25,6 +25,8 @@ namespace Drills.Craft;
 /// Before coding, answer in chat:
 /// - Name each smell you can see before you change anything.
 /// - Which things differ between kinds, and which rules are the same for all of them?
+/// - When you are done: if the free period changed from 15 minutes, how many places would you edit?
+///   How many for a change to the lost-ticket fee?
 /// </summary>
 public static class RefactorSmells
 {

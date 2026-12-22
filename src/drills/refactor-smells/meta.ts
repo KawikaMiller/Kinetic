@@ -24,6 +24,7 @@ export default {
   think: [
     'Name each smell you can see in the old code before you change anything.',
     'Which things differ between kinds, and which rules are the same for all of them?',
+    'Check your version when you are done: if the free period changed from 15 minutes, how many places would you edit? How many for a change to the lost-ticket fee?',
     'In a real codebase, what would you want in place before touching this?',
   ],
   hints: [

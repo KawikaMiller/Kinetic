@@ -51,6 +51,10 @@ export default [
     t.equal(zero.unwrapOr(9), 0);
     t.equal(nothing.value, undefined);
     t.equal(blank.error, '');
+    const zeroError = R(subject).err<number, string>(0);
+    const noError = R(subject).err<undefined, string>(undefined);
+    t.equal([zeroError.isOk, noError.isOk], [false, false], 'errors of 0 and undefined');
+    t.equal([zeroError.error, noError.error], [0, undefined]);
   }),
   scenario('map changes an ok value and keeps the original', (subject, t) => {
     const r = R(subject).ok<number, string>(2);

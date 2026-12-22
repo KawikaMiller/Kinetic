@@ -68,6 +68,8 @@ public class InjectAClockTests
     {
         var (time, watch) = Setup(0);
         watch.Start();
+        Assert.True(watch.IsRunning);
+        Assert.Throws<InvalidOperationException>(() => watch.Start());
         time.Advance(40);
         Assert.Equal(Ms(40), watch.Elapsed);
         watch.Stop();

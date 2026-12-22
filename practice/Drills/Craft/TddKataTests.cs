@@ -50,6 +50,7 @@ public class TddKataTests
     [Theory]
     [InlineData("//[*][%]\n1*2%3", 6)]
     [InlineData("//[**][%%%]\n4**5%%%6", 15)]
+    [InlineData("//[*][*%]\n1*%2*3", 6)]   // where two separators fit, the longer one is meant
     public void Step10_SeveralSeparators(string text, int expected) => Assert.Equal(expected, TddKata.Add(text));
 
     [Fact]

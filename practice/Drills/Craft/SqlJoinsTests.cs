@@ -18,13 +18,16 @@ public class SqlJoinsTests
     {
         using var connection = new SqliteConnection("Data Source=:memory:");
         connection.Open();
+        // DESC keeps the stored order of customers different from ascending id, so a tie-break the query
+        // leaves out cannot pass by luck.
         using (var transaction = connection.BeginTransaction())
         {
             using var schema = connection.CreateCommand();
             schema.Transaction = transaction;
             schema.CommandText = """
-                CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+                CREATE TABLE customers(id INTEGER PRIMARY KEY DESC, name TEXT NOT NULL);
                 CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER, amount INTEGER NOT NULL, status TEXT NOT NULL);
+                CREATE INDEX orders_by_customer ON orders(customer_id);
                 """;
             schema.ExecuteNonQuery();
             foreach (var c in customers)
@@ -86,6 +89,10 @@ public class SqlJoinsTests
     public void Ties_AreOrderedByName() =>
         Assert.Equal(new Row[] { new(2, "Ada", 0, 0), new(3, "Bo", 0, 0), new(1, "Cy", 0, 0) },
             Report([new(1, "Cy"), new(2, "Ada"), new(3, "Bo")], [], 0));
+
+    [Fact]
+    public void Names_AreInPlainCharacterOrder() =>
+        Assert.Equal(new Row[] { new(2, "Cy", 0, 0), new(1, "bo", 0, 0) }, Report([new(1, "bo"), new(2, "Cy")], [], 0));
 
     [Fact]
     public void OrdersWithNoMatchingCustomer_AreIgnored() =>

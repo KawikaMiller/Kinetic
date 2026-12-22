@@ -37,6 +37,17 @@ public class TokenBucketTests
     }
 
     [Fact]
+    public void OnlyWholeTokens_AreReported()
+    {
+        var (time, bucket) = Setup(5, 10);
+        bucket.TryTake(5);
+        time.Advance(90);
+        Assert.Equal(0, bucket.Available);   // 0.9 of a token
+        time.Advance(180);
+        Assert.Equal(2, bucket.Available);   // 2.7 tokens
+    }
+
+    [Fact]
     public void PartTokens_AddUpAcrossCalls()
     {
         var (time, bucket) = Setup(5, 10);
@@ -103,13 +114,16 @@ public class TokenBucketTests
     }
 
     [Fact]
-    public void WeekOfQuiet_AnswersAtOnce()
+    public async Task WeekOfQuiet_AnswersAtOnce()
     {
-        var (time, bucket) = Setup(3, 1000);
-        bucket.TryTake(3);
-        time.Advance(7L * 86_400_000);
-        for (var i = 0; i < 100_000; i++) _ = bucket.Available;
-        Assert.Equal(3, bucket.Available);
+        var work = Task.Run(() =>
+        {
+            var (time, bucket) = Setup(3, 1000);
+            bucket.TryTake(3);
+            time.Advance(7L * 86_400_000);
+            return bucket.Available;
+        });
+        Assert.Equal(3, await work.WaitAsync(TimeSpan.FromMilliseconds(500)));
     }
 
     [Theory]

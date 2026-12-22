@@ -1,5 +1,5 @@
 import type { Case } from '../types.ts';
-import { construct, scenario, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
+import { construct, scenario, SCALE_BUDGET_MS } from '../runner/helpers.ts';
 import { manualClock } from '../sim/clock.ts';
 
 interface Cache<K, V> {
@@ -142,12 +142,13 @@ export default [
   scenario('200,000 sets and gets stay fast', (subject, t) => {
     const { cache } = setup(subject, 1000);
     let hits = 0;
-    withinBudget(SCALE_BUDGET_MS, () => {
-      for (let i = 0; i < 200_000; i++) {
-        cache.set(`k${i}`, i);
-        if (cache.get(`k${i >> 1}`) === i >> 1) hits++;
-      }
-    });
+    const started = performance.now();
+    for (let i = 0; i < 200_000; i++) {
+      cache.set(`k${i}`, i);
+      if (cache.get(`k${i >> 1}`) === i >> 1) hits++;
+      // Checked as it goes: far too slow a cache is stopped here instead of running for minutes.
+      if (i % 1000 === 0) t.ok(performance.now() - started < SCALE_BUDGET_MS, `only ${i} of 200000 done after ${SCALE_BUDGET_MS} ms`);
+    }
     t.equal(hits, 200_000);
   }),
 ] satisfies Case[];

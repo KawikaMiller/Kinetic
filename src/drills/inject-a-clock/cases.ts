@@ -60,6 +60,8 @@ export default [
   scenario('A clock that starts at zero', (subject, t) => {
     const { clock, watch } = setup(subject, 0);
     watch.start();
+    t.equal(watch.running, true, 'running, started at time 0');
+    t.throws(() => watch.start(), 'a second start');
     clock.advance(40);
     t.equal(watch.elapsed(), 40);
     watch.stop();

@@ -10,6 +10,7 @@ namespace Drills.Craft;
 /// - Numbers are separated by commas or newlines.
 /// - A first line "//;" declares a separator that replaces the comma (newlines still separate).
 ///   Longer separators go in brackets, "//[***]", and there can be several, "//[*][%]".
+///   Where two declared separators both fit at the same spot, the longer one is meant.
 /// - Negative numbers throw ArgumentException, with every negative number in the message.
 /// - Numbers above 1000 are ignored (1000 still counts).
 ///

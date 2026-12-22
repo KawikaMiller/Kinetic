@@ -41,5 +41,6 @@ export default [
   callCase('Step 9: a longer separator in brackets', ['//[***]\n1***2***3'], 6),
   callCase('Step 10: several separators', ['//[*][%]\n1*2%3'], 6),
   callCase('Step 10: several longer separators', ['//[**][%%%]\n4**5%%%6'], 15),
+  callCase('Step 10: where two separators fit, the longer one is meant', ['//[*][*%]\n1*%2*3'], 6),
   callCase('All the rules at once', ['//[;;][#]\n1;;2#1001\n3'], 6),
 ] satisfies Case[];

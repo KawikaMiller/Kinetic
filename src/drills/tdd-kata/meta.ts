@@ -9,7 +9,7 @@ export default {
   prompt: [
     '`add(text)` takes a string of whole numbers and returns their sum. The rules arrive one step at a time: the tests are numbered, and each step adds one rule.',
     'Work the steps in order. Run the tests, pick the first red one, make it pass with the smallest change you can, then tidy up while everything that was green stays green. Only then read the next one.',
-    'The rules: empty text is 0. Numbers are separated by commas or newlines. A first line of the form `//;` declares a different separator to use instead of the comma (newlines still separate). Longer separators are written in brackets, `//[***]`, and several can be declared, `//[*][%]`.',
+    'The rules: empty text is 0. Numbers are separated by commas or newlines. A first line of the form `//;` declares a different separator to use instead of the comma (newlines still separate). Longer separators are written in brackets, `//[***]`, and several can be declared, `//[*][%]`. Where two declared separators both fit at the same spot, the longer one is meant.',
     'Negative numbers are not allowed: throw an `Error` whose message contains every negative number that was passed. Numbers above 1000 are ignored.',
   ],
   examples: [

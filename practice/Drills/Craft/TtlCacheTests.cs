@@ -184,10 +184,13 @@ public class TtlCacheTests
     {
         var (_, cache) = Setup(1000);
         var hits = 0;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         for (var i = 0; i < 200_000; i++)
         {
             cache.Set($"k{i}", i);
             if (Read(cache, $"k{i >> 1}") == i >> 1) hits++;
+            // Checked as it goes: far too slow a cache is stopped here instead of running for minutes.
+            if (i % 1000 == 0) Assert.True(clock.ElapsedMilliseconds < 3000, $"only {i} of 200000 done after 3000 ms");
         }
         Assert.Equal(200_000, hits);
     }

@@ -43,6 +43,12 @@ public class ResultTypeTests
         Assert.Equal(0, zero.ValueOr(9));
         Assert.Null(nothing.Value);
         Assert.Equal("", blank.Error);
+        var zeroError = Result<string, int>.Err(0);
+        var nullError = Result<int, string?>.Err(null);
+        Assert.False(zeroError.IsOk);
+        Assert.False(nullError.IsOk);
+        Assert.Equal(0, zeroError.Error);
+        Assert.Null(nullError.Error);
     }
 
     [Fact]

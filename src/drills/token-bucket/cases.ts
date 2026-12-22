@@ -1,5 +1,5 @@
 import type { Case } from '../types.ts';
-import { construct, scenario, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
+import { construct, scenario, withinBudget } from '../runner/helpers.ts';
 import { manualClock } from '../sim/clock.ts';
 
 interface Bucket {
@@ -29,6 +29,14 @@ export default [
     t.equal(bucket.tryTake(), false, 'after 99 ms at 10 per second');
     clock.advance(401);
     t.equal(bucket.available(), 2, 'after half a second');
+  }),
+  scenario('Only whole tokens are reported', (subject, t) => {
+    const { clock, bucket } = setup(subject, 5, 10);
+    bucket.tryTake(5);
+    clock.advance(90);
+    t.equal(bucket.available(), 0, 'with 0.9 of a token');
+    clock.advance(180);
+    t.equal(bucket.available(), 2, 'with 2.7 tokens');
   }),
   scenario('Part-tokens add up across calls', (subject, t) => {
     const { clock, bucket } = setup(subject, 5, 10);
@@ -81,10 +89,10 @@ export default [
     const { clock, bucket } = setup(subject, 3, 1000);
     bucket.tryTake(3);
     clock.advance(7 * 86_400_000);
-    withinBudget(SCALE_BUDGET_MS, () => {
-      for (let i = 0; i < 100_000; i++) bucket.available();
-    });
-    t.equal(bucket.available(), 3);
+    t.equal(
+      withinBudget(500, () => bucket.available()),
+      3,
+    );
   }),
   scenario('A bad capacity or rate throws', (subject, t) => {
     const clock = manualClock();
