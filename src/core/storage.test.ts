@@ -98,11 +98,11 @@ describe('createPersistedStore', () => {
     full = true;
     store.update((v) => ({ ...v, a: true }));
     store.update((v) => ({ ...v, b: true }));
-    expect(store.failed()).toBe(true);
+    expect(store.saveFailed()).toBe(true);
     expect(store.get()).toEqual({ a: true, b: true });
     full = false;
     store.update((v) => v);
-    expect(store.failed()).toBe(false);
+    expect(store.saveFailed()).toBe(false);
     expect(JSON.parse(data.get('kinetic:k')!)).toEqual({ a: true, b: true });
   });
 });

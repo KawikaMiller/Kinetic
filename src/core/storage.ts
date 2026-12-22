@@ -25,7 +25,7 @@ export interface PersistedStore<T> {
   /** `set` from the latest stored value, including what another tab has written since. Use it for changes to part of a value. */
   update: (change: (current: T) => T) => void;
   /** True while the latest value could not be written (blocked or full storage), so it lasts for this session only. */
-  failed: () => boolean;
+  saveFailed: () => boolean;
   subscribe: (listener: () => void) => () => void;
 }
 
@@ -117,7 +117,7 @@ export function createPersistedStore<T>(key: string, fallback: T, isValid: Shape
       sync();
       set(change(value));
     },
-    failed: () => failed,
+    saveFailed: () => failed,
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -134,7 +134,7 @@ export function usePersistedStore<T>(store: PersistedStore<T>): T {
 
 /** True while the store's latest value is not saved; show it beside anything the learner wrote. */
 export function useSaveFailed<T>(store: PersistedStore<T>): boolean {
-  return useSyncExternalStore(store.subscribe, store.failed);
+  return useSyncExternalStore(store.subscribe, store.saveFailed);
 }
 
 // Shape guards for the stores the app keeps.
