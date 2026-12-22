@@ -12,7 +12,7 @@ namespace Drills.Algorithms;
 /// - [], 0         -> 0    (amount 0 needs no coins)
 /// - amount &lt; 0, or a coin of 0 or less -> throw ArgumentOutOfRangeException
 ///
-/// Constraints: amount &lt;= 5,000; at most 100 coin values, in any order, possibly repeated,
+/// Constraints: amount &lt;= 2,000; at most 100 coin values, in any order, possibly repeated,
 /// each any positive int. Do not change the input. Work that grows exponentially with amount
 /// will not finish.
 ///

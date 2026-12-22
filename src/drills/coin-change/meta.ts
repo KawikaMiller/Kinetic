@@ -17,7 +17,7 @@ export default {
     { call: 'coinChange([1, 3, 4], 6)', returns: '2', note: '3 + 3' },
   ],
   constraints: [
-    '`amount` is at most 5,000. There are at most 100 coin values, each fitting in a signed 32-bit integer, in any order, possibly repeated.',
+    '`amount` is at most 2,000. There are at most 100 coin values, each fitting in a signed 32-bit integer, in any order, possibly repeated.',
     'Work that grows exponentially with `amount` will not finish.',
   ],
   think: [

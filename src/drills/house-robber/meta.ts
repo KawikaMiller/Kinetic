@@ -17,7 +17,7 @@ export default {
     { call: 'rob([2, 1, 1, 2])', returns: '4', note: 'the two ends; you may skip more than one house in a row' },
   ],
   constraints: [
-    'Up to 5,000 houses, each holding between 0 and 1,000,000,000. A total can be far larger than 32 bits.',
+    'Up to 2,000 houses, each holding between 0 and 1,000,000,000. A total can be far larger than 32 bits.',
     'Work that grows exponentially with the number of houses will not finish.',
   ],
   think: [

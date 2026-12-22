@@ -2,7 +2,7 @@ import type { Case } from '../types.ts';
 import { callCase, throwsCase } from '../runner/helpers.ts';
 
 const QUICK_MS = 300;
-const MANY = 5000;
+const MANY = 2000;
 const rows: [string, number[], number][] = [
   ['Basic', [1, 2, 3, 1], 4],
   ['Five houses', [2, 7, 9, 3, 1], 12],
@@ -22,6 +22,6 @@ export default [
   callCase('Does not change the input', [[2, 7, 9, 3, 1]], 12, { keepsInputs: true }),
   throwsCase('Negative amount', [[3, -1, 4]]),
   callCase('Forty houses must be instant', () => [Array<number>(40).fill(10)], 200, { budgetMs: QUICK_MS }),
-  callCase('Total far beyond 32 bits', () => [Array<number>(MANY).fill(1_000_000_000)], 2_500_000_000_000, { budgetMs: 1500 }),
-  callCase('Long rising row', () => [Array.from({ length: MANY }, (_, i) => i)], 6_250_000, { budgetMs: 1500 }),
+  callCase('Total far beyond 32 bits', () => [Array<number>(MANY).fill(1_000_000_000)], 1_000_000_000_000, { budgetMs: 1500 }),
+  callCase('Long rising row', () => [Array.from({ length: MANY }, (_, i) => i)], 1_000_000, { budgetMs: 1500 }),
 ] satisfies Case[];

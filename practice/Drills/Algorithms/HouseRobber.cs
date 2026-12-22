@@ -12,7 +12,7 @@ namespace Drills.Algorithms;
 /// - []              -> 0
 /// - a negative amount -> throw ArgumentOutOfRangeException
 ///
-/// Constraints: up to 5,000 houses, each holding 0 to 1,000,000,000 (totals need a long).
+/// Constraints: up to 2,000 houses, each holding 0 to 1,000,000,000 (totals need a long).
 /// Do not change the input. Work that grows exponentially will not finish.
 ///
 /// Before coding, answer in chat: roughly how many selections exist for 40 houses? Find a small
