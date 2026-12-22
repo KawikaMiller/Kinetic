@@ -1,23 +1,28 @@
 import { Link } from 'react-router-dom';
 import { usePageHeading } from '../components/usePageHeading';
 import { findTopic } from '../core/curriculum';
-import { useDrillProgress } from '../drills/progress';
-import { DRILLS, isDrillBuilt } from '../drills/registry';
-import { PHASES, type RoadmapItem } from '../drills/roadmap';
+import { useDrillProgress, useWriteUps, writeUpStatus } from '../drills/progress';
+import { DRILLS, WRITE_UPS, findWriteUp, isBuilt } from '../drills/registry';
+import { PHASES, ROADMAP_ITEMS, type RoadmapItem } from '../drills/roadmap';
 import '../drills/ui/practice.css';
 
 type Status = 'solved' | 'attempted' | 'todo' | 'planned';
 const STATUS_LABEL: Record<Status, string> = { solved: 'Solved', attempted: 'In progress', todo: 'Not started', planned: 'Planned' };
 const STATUS_ICON: Record<Status, string> = { solved: '✓', attempted: '◐', todo: '○', planned: '·' };
+const WRITE_UP_STATUS = { done: 'solved', started: 'attempted', todo: 'todo' } as const;
 const KIND_LABEL = { build: 'build', 'write-up': 'write-up' } as const;
 
 export function PracticePage() {
   const heading = usePageHeading('Practice');
   const { records } = useDrillProgress();
+  const { writeUps } = useWriteUps();
   const solved = DRILLS.filter((d) => records[d.id]?.solved).length;
+  const written = WRITE_UPS.filter((w) => writeUps[w.id]?.done).length;
+  const planned = ROADMAP_ITEMS.filter((i) => !isBuilt(i.id)).length;
 
   const statusOf = (item: RoadmapItem): Status => {
-    if (!isDrillBuilt(item.id)) return 'planned';
+    if (!isBuilt(item.id)) return 'planned';
+    if (findWriteUp(item.id)) return WRITE_UP_STATUS[writeUpStatus(writeUps[item.id])];
     const r = records[item.id];
     return r?.solved ? 'solved' : r ? 'attempted' : 'todo';
   };
@@ -31,10 +36,11 @@ export function PracticePage() {
         </h1>
         <p>
           Watching is not the same as writing. Each drill pairs with the lesson that teaches its idea: watch the lesson, then solve the drill here in the browser, or in VS Code with the C# twin
-          in <code>practice/</code>. The drills run in order, each phase building on the one before.
+          in <code>practice/</code>. Write-ups are answered in your own words. Work in order, each phase building on the one before.
         </p>
         <p className="practice-count">
-          {solved}/{DRILLS.length} built drills solved · {PHASES.flatMap((p) => p.items).length - DRILLS.length} more planned
+          {solved}/{DRILLS.length} drills solved · {written}/{WRITE_UPS.length} write-ups done
+          {planned > 0 && ` · ${planned} more planned`}
         </p>
       </header>
 
@@ -48,9 +54,10 @@ export function PracticePage() {
             {phase.items.map((item) => {
               const status = statusOf(item);
               const lesson = findTopic(item.lessonId);
+              const label = status === 'solved' && item.kind === 'write-up' ? 'Done' : STATUS_LABEL[status];
               return (
                 <li key={item.id} className={`practice-item is-${status}`}>
-                  <span className="practice-status" title={STATUS_LABEL[status]} aria-label={STATUS_LABEL[status]}>
+                  <span className="practice-status" title={label} aria-label={label}>
                     {STATUS_ICON[status]}
                   </span>
                   {status === 'planned' ? <span className="practice-title">{item.title}</span> : <Link className="practice-title" to={`/practice/${item.id}`}>{item.title}</Link>}
