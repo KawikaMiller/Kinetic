@@ -872,7 +872,8 @@
 `<TextArea label="Test text" value={text} onChange={setText} rows={6} />      // mono by default
 `<TextArea label="Notes" value={v} onChange={setV} mono={false} spellCheck />
 ````
-`The same look and focus ring as `TextField` (same `.text-field` wrapper). Enter inserts a newline.
+``maxLength` and `ariaDescribedBy` pass through to the textarea (show a notice when the limit is reached).
+The same look and focus ring as `TextField` (same `.text-field` wrapper). Enter inserts a newline.
 `Spellcheck is off by default, since this is usually code or data. Highlighting matches inside the
 `text (regex-basics) is lesson-local until a second lesson needs it.
 `
@@ -2507,3 +2508,17 @@ and `dist/**`, so a lint in one checkout never reads another agent's half-edited
 `
 `Motion-lib infinite loops no longer cause flakes: `Pulse` holds still under the reduced motion
 `that `smoke --frames` turns on.
+
+## Intervals: `core/intervals`, `core/intervalInput`, `components/intervals` — sweep-line, interval-basics
+
+```ts
+// core/intervals: Interval { start, end } (half-open), byStart, span(x) → '[9, 10.5)', sameList, INTERVAL_NAMES, mergeIntervals(list)
+// core/intervalInput: TIME_MAX (24), MAX_INTERVALS (10), SNAP (0.5), IntervalPreset, intervalList([9, 10], …),
+//                     formatIntervals, parseIntervals (refusals sentenced), snapTime, dragInterval
+const state = useIntervals(initial);                 // components/intervals/useIntervals: list, typed text, drag, add, remove
+<IntervalControls state={state} presets={PRESETS} hint="…" />   // typed list, preset chips, status line
+<IntervalTimeline intervals={state.intervals} tone={(i) => 'info'} onDrag={state.drag} ariaLabel="…" />
+```
+
+`IntervalTimeline` also takes `lanes`/`laneCount`, a sweep line (`now`) and an output row (`extra`, `extraTone`: a tone, or `(i) => tone`). It is
+680px wide and scrolls sideways on a phone; `fit` narrows it to the space available so the whole axis stays visible.

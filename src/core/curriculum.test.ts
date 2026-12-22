@@ -75,8 +75,8 @@ describe('curriculum', () => {
         tier: 2, track: p.track, title: p.title, tagline: p.tagline,
       });
     }
-    // 156 new + the 16 that already existed + 3 added for the hands-on practice curriculum
-    expect(TOPICS.filter((t) => t.tier === 2)).toHaveLength(175);
+    // 156 new + the 16 that already existed + 7 added for the hands-on practice curriculum
+    expect(TOPICS.filter((t) => t.tier === 2)).toHaveLength(179);
   });
 
   it('leaves out the topics the Tier 2 plan merged or moved up', () => {

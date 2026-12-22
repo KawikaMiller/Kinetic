@@ -1,0 +1,19 @@
+.lqc { gap: 12px; }
+.lqc-cols { display: flex; flex-flow: row wrap; gap: 16px; align-items: flex-start; }
+.lqc-col { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.lqc-code code { white-space: pre-wrap; }
+.lqc-row-block { display: flex; flex-direction: column; gap: 4px; }
+.lqc-row-block .section-title { display: block; }
+.lqc-tally .array-cell { height: 24px; font-size: 11px; color: var(--muted); }
+.lqc-query {
+  display: flex; flex-flow: row wrap; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px;
+  border: 1.5px dashed var(--line); font: 500 12px var(--mono); color: var(--muted);
+}
+.lqc-query.is-made { border-color: var(--violet); color: var(--violet); background: color-mix(in srgb, var(--violet) 10%, transparent); }
+.lqc-chips { display: flex; flex-flow: row wrap; gap: 6px; }
+.lqc-alloc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lqc-alloc li { display: flex; flex-direction: column; gap: 4px; }
+.lqc-alloc code { font: 500 12px var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+.lqc-alloc .meter { display: flex; align-items: center; gap: 8px; }
+.lqc-alloc .meter-track { flex: 1; }
+.lqc-bytes { flex: 0 0 68px; text-align: right; font: 700 12px var(--mono); }

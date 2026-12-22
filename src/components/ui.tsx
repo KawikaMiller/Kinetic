@@ -181,7 +181,7 @@ export function TextField({
  */
 export function TextArea({
   label, value, onChange, onBlur, sanitize, rows = 4, mono = true, placeholder, disabled, ariaLabel, spellCheck = false,
-  className = '',
+  maxLength, ariaDescribedBy, className = '',
 }: {
   label?: string;
   value: string;
@@ -196,6 +196,10 @@ export function TextArea({
   ariaLabel?: string;
   /** Off by default: this is usually code or data. */
   spellCheck?: boolean;
+  /** The browser stops typing and cuts a paste here, so say so on screen when it is reached. */
+  maxLength?: number;
+  /** The id of the text that explains the field (a limit notice), as aria-describedby. */
+  ariaDescribedBy?: string;
   className?: string;
 }) {
   return (
@@ -208,7 +212,9 @@ export function TextArea({
         placeholder={placeholder}
         disabled={disabled}
         spellCheck={spellCheck}
+        maxLength={maxLength}
         aria-label={ariaLabel ?? label}
+        aria-describedby={ariaDescribedBy}
         onChange={(e) => onChange(sanitize ? sanitize(e.target.value) : e.target.value)}
         onBlur={onBlur}
       />

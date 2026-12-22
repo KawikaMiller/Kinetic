@@ -1,12 +1,12 @@
 import { useMemo, type ReactNode } from 'react';
 import { StageFrame } from '../../components/StageFrame';
+import { IntervalControls } from '../../components/intervals/IntervalControls';
+import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
+import { useIntervals } from '../../components/intervals/useIntervals';
 import { Legend, Provenance, ProvenanceRow, Stat, Stats } from '../../components/ui';
 import { usePlayer } from '../../core/usePlayer';
 import { mergeFrames } from './frames';
-import { IntervalControls } from './IntervalControls';
 import { INTERVAL_PRESETS, OPENING } from './presets';
-import { Timeline } from './Timeline';
-import { useIntervals } from './useIntervals';
 
 const STEP_MS = 900;
 
@@ -47,7 +47,7 @@ export function MergeScene({ picker }: { picker: ReactNode }) {
       ]}
     >
       <div className="sw-stage stage-pad">
-        <Timeline
+        <IntervalTimeline
           intervals={state.intervals}
           tone={(i) => (f.current === i ? 'hi' : done.has(i) ? 'info' : 'dim')}
           now={f.now}
