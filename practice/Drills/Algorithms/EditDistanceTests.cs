@@ -27,13 +27,13 @@ public class EditDistanceTests
 
     [Fact]
     public void LongStringsWithNothingInCommon() =>
-        Assert.Equal(1000, Phase6Run.Within(5, () => EditDistance.Solve(new string('a', 1000), new string('b', 1000))));
+        Assert.Equal(500, Phase6Run.Within(5, () => EditDistance.Solve(new string('a', 500), new string('b', 500))));
 
     [Fact]
     public void LongStringsOnePositionOutOfStep()
     {
-        var a = string.Concat(Enumerable.Repeat("ab", 500));
-        var b = string.Concat(Enumerable.Repeat("ba", 500));
+        var a = string.Concat(Enumerable.Repeat("ab", 250));
+        var b = string.Concat(Enumerable.Repeat("ba", 250));
         Assert.Equal(2, Phase6Run.Within(5, () => EditDistance.Solve(a, b)));
     }
 }

@@ -11,7 +11,7 @@ namespace Drills.Algorithms;
 /// - "ab",     "ba"      -> 2   (swapping neighbours is not a single edit)
 /// - "",       "abc"     -> 3
 ///
-/// Constraints: each string has 0 to 1,000 characters (never null). The running time must be
+/// Constraints: each string has 0 to 500 characters (never null). The running time must be
 /// polynomial, about a.Length * b.Length. Trying every sequence of edits will not finish.
 ///
 /// Before coding, answer in chat: what is the answer when one string is empty? What can happen

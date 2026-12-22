@@ -16,7 +16,7 @@ export default {
     { call: 'editDistance("ab", "ba")', returns: '2' },
   ],
   constraints: [
-    'Either string may be empty. Each has at most 1,000 characters.',
+    'Either string may be empty. Each has at most 500 characters.',
     'It must be polynomial: about length of `a` times length of `b`. Trying every sequence of edits will not finish.',
   ],
   think: [

@@ -3,7 +3,7 @@ import { callCase } from '../runner/helpers.ts';
 
 const QUICK_MS = 500;
 const SCALE_MS = 2500;
-const LONG = 1000;
+const LONG = 500;
 const rows: [string, string, string, number][] = [
   ['Basic', 'horse', 'ros', 3],
   ['Longer words', 'intention', 'execution', 5],
