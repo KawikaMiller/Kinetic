@@ -13,6 +13,7 @@ namespace Drills.Algorithms;
 ///
 /// Constraints: values are 0 to int.MaxValue. Do not change the input.
 /// Must be O(n) time and O(1) extra space; the biggest tests have 100,000 positions.
+/// (The large tests also measure what your method allocates.)
 ///
 /// Before coding, answer in chat: what must be true for the answer to be false? Make up two
 /// long arrays, one for each answer, that look alike at a glance. How do you tell them apart?

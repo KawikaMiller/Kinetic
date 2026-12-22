@@ -16,10 +16,12 @@ const rows: [string, number[], number][] = [
   ['Smallest 32-bit value', [9, MIN_INT, 9], MIN_INT],
   ['Among 32-bit limits', [MAX_INT, MIN_INT, MAX_INT], MIN_INT],
 ];
-const pairsThen = (single: number) => [...Array.from({ length: PAIRS }, (_, i) => i), ...Array.from({ length: PAIRS }, (_, i) => i), single];
+const pairsThen = (single: number, pairs: number) => [...Array.from({ length: pairs }, (_, i) => i), ...Array.from({ length: pairs }, (_, i) => i), single];
+/** Run before the big array, so that a far too slow solution stops there. */
+const PROBE = { args: () => [pairsThen(-5, 10_000)], budgetMs: 100 };
 
 export default [
   ...rows.map(([name, nums, expected]) => callCase(name, [nums], expected)),
   callCase('Does not change the input', [[4, 1, 2, 1, 2]], 4, { keepsInputs: true }),
-  callCase('Large: the single one comes last', () => [pairsThen(-5)], -5, { budgetMs: SCALE_MS }),
+  callCase('Large: the single one comes last', () => [pairsThen(-5, PAIRS)], -5, { probe: PROBE, budgetMs: SCALE_MS }),
 ] satisfies Case[];

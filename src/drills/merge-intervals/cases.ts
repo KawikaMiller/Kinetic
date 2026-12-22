@@ -7,6 +7,10 @@ const MIN_INT = -2_147_483_648;
 const MAX_INT = 2_147_483_647;
 /** Coprime with LARGE, so `i * STRIDE % LARGE` visits every index once, out of order. */
 const STRIDE = 7919;
+/** `count` intervals in scrambled order, none of which combine. */
+const separate = (count: number) => Array.from({ length: count }, (_, i) => [3 * ((i * STRIDE) % count), 3 * ((i * STRIDE) % count) + 1]);
+/** Run before each big list, so that a far too slow solution stops there. */
+const PROBE = { args: () => [separate(10_000)], budgetMs: 150 };
 
 const rows: [string, number[][], number[][]][] = [
   ['Basic', [[1, 3], [2, 6], [8, 10], [15, 18]], [[1, 6], [8, 10], [15, 18]]],
@@ -32,14 +36,14 @@ export default [
   throwsCase('Start after end', [[[1, 2], [5, 4]]]),
   callCase(
     'Large: nothing combines',
-    () => [Array.from({ length: LARGE }, (_, i) => [3 * ((i * STRIDE) % LARGE), 3 * ((i * STRIDE) % LARGE) + 1])],
+    () => [separate(LARGE)],
     () => Array.from({ length: LARGE }, (_, i) => [3 * i, 3 * i + 1]),
-    { budgetMs: SCALE_MS },
+    { probe: PROBE, budgetMs: SCALE_MS },
   ),
   callCase(
     'Large: everything combines into one',
     () => [Array.from({ length: LARGE }, (_, i) => [(i * STRIDE) % LARGE, ((i * STRIDE) % LARGE) + 1])],
     [[0, LARGE]],
-    { budgetMs: SCALE_MS },
+    { probe: PROBE, budgetMs: SCALE_MS },
   ),
 ] satisfies Case[];

@@ -22,12 +22,14 @@ const rows: [string, number[], boolean][] = [
 ];
 /** Every position but the last leads at most to the second-to-last one, which holds 0. */
 const deadEnd = (n: number) => Array.from({ length: n }, (_, i) => Math.max(0, n - 2 - i));
+/** Run before each bigger array, so that a far too slow solution stops there. */
+const PROBE = { args: () => [deadEnd(25)], budgetMs: 60 };
 
 export default [
   ...rows.map(([name, nums, expected]) => callCase(name, [nums], expected)),
   callCase('Does not change the input', [[2, 3, 1, 1, 4]], true, { keepsInputs: true }),
   throwsCase('Empty array', [[]]),
-  callCase('Thirty positions must be instant', () => [deadEnd(30)], false, { budgetMs: QUICK_MS }),
-  callCase('Large: a dead end just before the finish', () => [deadEnd(LARGE)], false, { budgetMs: SCALE_MS }),
-  callCase('Large: one step at a time', () => [Array<number>(LARGE).fill(1)], true, { budgetMs: SCALE_MS }),
+  callCase('Thirty positions must be instant', () => [deadEnd(30)], false, { probe: PROBE, budgetMs: QUICK_MS }),
+  callCase('Large: a dead end just before the finish', () => [deadEnd(LARGE)], false, { probe: PROBE, budgetMs: SCALE_MS }),
+  callCase('Large: one step at a time', () => [Array<number>(LARGE).fill(1)], true, { probe: PROBE, budgetMs: SCALE_MS }),
 ] satisfies Case[];

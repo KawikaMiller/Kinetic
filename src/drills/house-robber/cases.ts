@@ -3,6 +3,8 @@ import { callCase, throwsCase } from '../runner/helpers.ts';
 
 const QUICK_MS = 300;
 const MANY = 2000;
+/** Run before each big row, so that a far too slow solution stops there. */
+const PROBE = { args: () => [Array<number>(35).fill(10)], budgetMs: 80 };
 const rows: [string, number[], number][] = [
   ['Basic', [1, 2, 3, 1], 4],
   ['Five houses', [2, 7, 9, 3, 1], 12],
@@ -22,7 +24,7 @@ export default [
   ...rows.map(([name, nums, expected]) => callCase(name, [nums], expected)),
   callCase('Does not change the input', [[2, 7, 9, 3, 1]], 12, { keepsInputs: true }),
   throwsCase('Negative amount', [[3, -1, 4]]),
-  callCase('Forty houses must be instant', () => [Array<number>(40).fill(10)], 200, { budgetMs: QUICK_MS }),
-  callCase('Total far beyond 32 bits', () => [Array<number>(MANY).fill(1_000_000_000)], 1_000_000_000_000, { budgetMs: 1500 }),
-  callCase('Long rising row', () => [Array.from({ length: MANY }, (_, i) => i)], 1_000_000, { budgetMs: 1500 }),
+  callCase('Forty houses must be instant', () => [Array<number>(40).fill(10)], 200, { probe: PROBE, budgetMs: QUICK_MS }),
+  callCase('Total far beyond 32 bits', () => [Array<number>(MANY).fill(1_000_000_000)], 1_000_000_000_000, { probe: PROBE, budgetMs: 1500 }),
+  callCase('Long rising row', () => [Array.from({ length: MANY }, (_, i) => i)], 1_000_000, { probe: PROBE, budgetMs: 1500 }),
 ] satisfies Case[];

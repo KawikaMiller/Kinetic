@@ -19,8 +19,12 @@ const rows: [string, number[], number, number][] = [
   ['Negatives, largest', [-5, 3, -10, 0], 4, 3],
   ['32-bit limits', [MAX_INT, 0, MIN_INT], 1, MIN_INT],
 ];
-const large = (name: string, build: (i: number) => number, expected: number) =>
-  callCase(name, () => [Array.from({ length: LARGE }, (_, i) => build(i)), HALF], expected, { budgetMs: SCALE_MS });
+const PROBE_SIZE = 20_000;
+/** The middle value of a big array of one shape, after a smaller array of that shape as a quick check. */
+const large = (name: string, build: (i: number, length: number) => number, expected: number) => {
+  const args = (length: number) => () => [Array.from({ length }, (_, i) => build(i, length)), length / 2];
+  return callCase(name, args(LARGE), expected, { probe: { args: args(PROBE_SIZE), budgetMs: 80 }, budgetMs: SCALE_MS });
+};
 const sorted = (values: number[]) => [...values].sort((a, b) => a - b);
 
 export default [
@@ -35,9 +39,9 @@ export default [
   throwsCase('k is negative', [[1, 2, 3], -1]),
   throwsCase('k is past the end', [[1, 2, 3], 4]),
   throwsCase('Empty array', [[], 1]),
-  large('Large, shuffled', (i) => (i * STRIDE) % LARGE, HALF - 1),
+  large('Large, shuffled', (i, length) => (i * STRIDE) % length, HALF - 1),
   large('Large, all equal', () => 4, 4),
-  large('Large, reversed', (i) => LARGE - 1 - i, HALF - 1),
+  large('Large, reversed', (i, length) => length - 1 - i, HALF - 1),
   large('Large, already sorted', (i) => i, HALF - 1),
   large('Large, only three different values', (i) => i % 3, 1),
 ] satisfies Case[];
