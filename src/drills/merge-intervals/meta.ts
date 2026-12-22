@@ -2,7 +2,7 @@ import type { DrillMeta } from '../types.ts';
 
 export default {
   id: 'merge-intervals',
-  lessonId: 'sweep-line',
+  lessonId: 'interval-basics',
   title: 'Merge Intervals',
   entry: 'mergeIntervals',
   difficulty: 'core',

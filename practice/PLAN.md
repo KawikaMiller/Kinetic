@@ -14,7 +14,7 @@ Habit: state Big-O for every solution, and predict the test result before runnin
 
 ## Phase 2: Stacks, queues & searching (weeks 3-4)
 Lessons: stack-queue, monotonic-stack, amortized-analysis, binary-search, sorting.
-C# depth this phase: `Stack<T>`/`Queue<T>`, `Span<T>` basics (slices-and-views), LINQ cost and deferred execution (iterators-generators).
+C# depth this phase: `Stack<T>`/`Queue<T>`, `Span<T>` basics (slices-and-views), LINQ cost and deferred execution (iterators-generators, linq-cost).
 
 ## Phase 3: Linked lists & your first build (week 5)
 Lessons: linked-list-pointers, cycle-detection, lru-cache, value-vs-reference.
@@ -30,10 +30,10 @@ Lessons: graph-search, topological-sort, union-find, backtracking, lexing-tokens
 **Build:** tokenizer + recursive-descent expression parser.
 
 ## Phase 6: Dynamic programming & more patterns (weeks 10-11)
-Lessons: dynamic-programming, edit-distance, greedy-algorithms, sweep-line, bit-manipulation, quickselect.
+Lessons: dynamic-programming, edit-distance, greedy-algorithms, interval-basics, bit-manipulation, quickselect.
 
 ## Phase 7: Systems by hand (weeks 12-14)
-Lessons: race-conditions, semaphores-condition-variables, async-await-coroutines, ring-buffers, resource-cleanup, slices-and-views, sockets-api, write-ahead-log.
+Lessons: race-conditions, semaphores-condition-variables, async-await-coroutines, csharp-async-channels, ring-buffers, resource-cleanup, slices-and-views, sockets-api, write-ahead-log.
 C# depth: `async`/`await` internals, `Task`, locks, `Channel<T>`, `IDisposable`, `Span<T>`.
 **Builds:** thread-safe bounded queue; tiny HTTP server on raw sockets; key-value store with a write-ahead log.
 
@@ -43,7 +43,7 @@ Lessons: tdd, test-doubles, error-handling-models, dependency-injection, refacto
 ## Phase 9: Interview mode (ongoing)
 - Mixed timed sets (2 problems / 45 min), talking out loud
 - System design, one per week, written up by hand: use the system-design-framework lesson, then URL shortener, rate limiter, chat, feed, cache
-- Behavioral stories (STAR) for your real projects. Kinetic has no lesson for this yet.
+- Behavioral stories (STAR) for your real projects: use the star-stories lesson.
 - Mock interviews: Claude plays interviewer, no hints unless asked
 
 ## Weekly checklist

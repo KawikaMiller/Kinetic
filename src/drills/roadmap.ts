@@ -102,7 +102,7 @@ export const PHASES: Phase[] = [
       { id: 'coin-change', title: 'Coin Change', lessonId: 'dynamic-programming' },
       { id: 'edit-distance', title: 'Edit Distance', lessonId: 'edit-distance' },
       { id: 'jump-game', title: 'Jump Game', lessonId: 'greedy-algorithms' },
-      { id: 'merge-intervals', title: 'Merge Intervals', lessonId: 'sweep-line' },
+      { id: 'merge-intervals', title: 'Merge Intervals', lessonId: 'interval-basics' },
       { id: 'single-number', title: 'Single Number', lessonId: 'bit-manipulation' },
       { id: 'quickselect', title: 'Kth Smallest Element', lessonId: 'quickselect' },
     ],

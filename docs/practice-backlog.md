@@ -1,6 +1,6 @@
 # Practice backlog
 
-What the hands-on practice curriculum (`src/drills/roadmap.ts`, `practice/PLAN.md`) still needs from Kinetic.
+What the hands-on practice curriculum (`src/drills/roadmap.ts`, `practice/PLAN.md`) needed from Kinetic. No lesson is currently missing.
 
 ## Added for the practice curriculum
 
@@ -10,13 +10,10 @@ What the hands-on practice curriculum (`src/drills/roadmap.ts`, `practice/PLAN.m
 | `resource-cleanup` | `using`, `finally` and `Dispose` on the error path; `memory-leaks` and `garbage-collection` cover memory, not handles and locks. |
 | `slices-and-views` | `Span<T>`, `Substring` and slicing: when a slice copies and when it aliases. |
 | `system-design-framework` | The order of a system-design conversation, with a URL shortener worked end to end. |
-
-## Still missing
-
-- **Behavioral stories (STAR).** Phase 9 of the plan has no lesson. A visual idea: a story canvas that checks a draft for situation, task, action and measurable result.
-- **C# `Channel<T>` and async internals.** `async-await-coroutines` is language-neutral. A C#-specific scene (state machine, `SynchronizationContext`, `Channel<T>` as a bounded queue) would serve phase 7.
-- **Intervals at tier 1 or 2.** Merge intervals is taught inside `sweep-line` (tier 3). A short tier-2 entry lesson would put it before the dynamic-programming phase.
-- **LINQ cost.** Deferred execution is in `iterators-generators`; multiple enumeration and `ToList()` costs are not.
+| `interval-basics` | Overlap, merging and inserting, ahead of the dynamic-programming phase (`sweep-line` is tier 3). |
+| `linq-cost` | Multiple enumeration and what `ToList()` costs; `iterators-generators` covers only deferred execution. |
+| `csharp-async-channels` | `await` as a state machine, `SynchronizationContext` and a bounded `Channel<T>`, for phase 7. |
+| `star-stories` | A story canvas for the behavioral part of phase 9. |
 
 ## How a planned drill becomes a built one
 
