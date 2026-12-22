@@ -19,11 +19,11 @@ export default {
     'There is at least one row and one column. All rows have the same length and hold only `.` and `#`.',
     'If the start or the finish is a wall, return `-1`.',
     'Do not change the input array.',
-    'The time taken must grow linearly with the number of cells. The biggest mazes have 90,000 cells, and the longest answer is over 20,000 moves.',
+    'The time taken must grow linearly with the number of cells. The biggest mazes have 250,000 cells, and the longest answer is over 30,000 moves.',
   ],
   think: [
     'How many different routes might there be through a completely open maze?',
-    'If you know every cell you can reach in 3 moves, how do you find the ones that need exactly 4?',
+    'When walls cut the finish off, how much of the maze must you look at before you can be sure of `-1`?',
   ],
   hints: [
     'In what order would you have to look at cells so that the first time you reach one is also the quickest way there?',

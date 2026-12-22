@@ -15,8 +15,8 @@ namespace Drills.Algorithms;
 /// Constraints: throw ArgumentException (or a subclass) when numCourses is negative or a pair
 /// names a course out of range. numCourses may be 0. A pair may repeat, and a course may name
 /// itself (which makes the schedule impossible). Do not change the input.
-/// The time taken must grow linearly with courses plus pairs: the biggest test has 100,000
-/// courses, with chains 5,000 courses long.
+/// The time taken must grow linearly with courses plus pairs: the biggest tests have about
+/// 150,000 courses and 900,000 pairs, with chains 5,000 courses long.
 ///
 /// Before coding, answer in chat: which courses could you take on day one? What must be true
 /// of the pairs for no order to exist? What time and space are you aiming for?

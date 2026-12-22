@@ -24,8 +24,8 @@ export default {
   constraints: [
     'Numbers are ordinary floating-point values and `/` does not round. `010` is ten. Answers are accepted within 0.000000001.',
     '`evaluate` throws on anything that is not an expression as described: empty text, a missing value or operator, unmatched brackets, `()`, two values side by side (`1 2`, `2(3)`), a leading `+`, or a character `tokenize` rejects.',
-    '`evaluate` also throws when any step of the calculation is not a finite number: dividing by zero, `0 ^ -1`, `(-8) ^ 0.5` or `10 ^ 400`, even if a later step would hide it.',
-    'The time taken must grow linearly with the length of the text. The biggest test is about 200,000 characters. Brackets and leading minuses nest at most 1,000 deep.',
+    '`evaluate` also throws when any step of the calculation is not a finite number: dividing by zero, `0 ^ -1`, `(-8) ^ 0.5` or `10 ^ 400`, even if a later step would hide it. A number too large to hold, such as one of 400 digits, counts too. For text that is both malformed and not finite, such as `1 / 0 +`, either failure is accepted.',
+    'The time taken must grow linearly with the length of the text. The biggest test is about 200,000 characters. Brackets and leading minuses nest at most 1,000 deep, and no run of operators outside brackets has more than 10,000 of them.',
   ],
   think: [
     'Before any code, work out `1 + 2 * 3 ^ 2 - 4` by hand. In what order did you do the steps, and what told you the order?',

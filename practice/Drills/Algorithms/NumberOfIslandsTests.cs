@@ -33,12 +33,18 @@ public class NumberOfIslandsTests
     }
 
     [Fact]
-    public void LargeMap_BigSquareIslands() =>
-        Assert.Equal(64, NumberOfIslands.Count(Map(400, (r, c) => r % 50 != 49 && c % 50 != 49)));
+    public void LargeMap_BigSquareIslands()
+    {
+        var map = Map(400, (r, c) => r % 50 != 49 && c % 50 != 49);
+        Assert.Equal(64, Phase5Run.Timed(() => NumberOfIslands.Count(map)));
+    }
 
     [Fact]
-    public void LargeMap_ManyTinyIslands() =>
-        Assert.Equal(125_000, NumberOfIslands.Count(Map(500, (r, c) => (r + c) % 2 == 0)));
+    public void LargeMap_ManyTinyIslands()
+    {
+        var map = Map(500, (r, c) => (r + c) % 2 == 0);
+        Assert.Equal(125_000, Phase5Run.Timed(() => NumberOfIslands.Count(map)));
+    }
 
     private static string[] Map(int side, Func<int, int, bool> isLand) =>
         Enumerable.Range(0, side)

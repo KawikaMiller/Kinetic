@@ -17,8 +17,8 @@ namespace Drills.Algorithms;
 /// itself. Do not change the input. It has to scale: the biggest tests have 200,000 computers
 /// and nearly as many links.
 ///
-/// Before coding, answer in chat: if the groups are right and one more cable is plugged in,
-/// what can change? What time and space are you aiming for?
+/// Before coding, answer in chat: with 5 computers and 3 links, what are the most and the
+/// fewest groups you could end up with? What time and space are you aiming for?
 /// </summary>
 public static class ConnectedComponents
 {

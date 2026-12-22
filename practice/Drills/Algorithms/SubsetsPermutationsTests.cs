@@ -38,6 +38,29 @@ public class SubsetsPermutationsTests
     }
 
     [Fact]
+    public void Subsets_ResultsAreNewArrays() => AssertFreshResults(SubsetsPermutations.Subsets);
+
+    [Fact]
+    public void Permutations_ResultsAreNewArrays() => AssertFreshResults(SubsetsPermutations.Permutations);
+
+    [Fact]
+    public void Permutations_OfOneNumber_IsANewArray() => AssertFreshResults(SubsetsPermutations.Permutations, 7);
+
+    private static void AssertFreshResults(Func<int[], int[][]> method, params int[] input)
+    {
+        int[] nums = input.Length > 0 ? [.. input] : [1, 2, 3];
+        int[] original = [.. nums];
+        var first = method(nums);
+        var expected = Rows(first);
+
+        Assert.All(first, r => Assert.NotSame(nums, r));
+        Assert.Equal(first.Length, first.Distinct(ReferenceEqualityComparer.Instance).Count());
+        foreach (var row in first) Array.Fill(row, 99);
+        Assert.Equal(original, nums);
+        Assert.Equal(expected, Rows(method(nums)));
+    }
+
+    [Fact]
     public void CanBeCalledAgain()
     {
         SubsetsPermutations.Subsets([1, 2, 3]);
@@ -50,7 +73,8 @@ public class SubsetsPermutationsTests
     public void Subsets_SixteenNumbers()
     {
         var nums = Spread(16);
-        var results = SubsetsPermutations.Subsets(Spread(16));
+        var input = Spread(16);
+        var results = Phase5Run.Timed(() => SubsetsPermutations.Subsets(input));
 
         Assert.Equal(1 << 16, results.Length);
         var allowed = nums.ToHashSet();
@@ -62,7 +86,8 @@ public class SubsetsPermutationsTests
     public void Permutations_EightNumbers()
     {
         var nums = Spread(8);
-        var results = SubsetsPermutations.Permutations(Spread(8));
+        var input = Spread(8);
+        var results = Phase5Run.Timed(() => SubsetsPermutations.Permutations(input));
 
         Assert.Equal(40_320, results.Length);
         Assert.All(results, r => Assert.Equal(nums, r.Order()));

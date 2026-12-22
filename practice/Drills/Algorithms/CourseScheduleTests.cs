@@ -5,6 +5,8 @@ public class CourseScheduleTests
 {
     private const int Chains = 20;
     private const int ChainLength = 5_000;
+    private const int Foundations = 5;
+    private const int DownwardCourses = 30 * ChainLength;
 
     [Theory]
     [InlineData(2, new[] { 1, 0 })]
@@ -37,6 +39,7 @@ public class CourseScheduleTests
     [InlineData(-1, new int[0])]
     [InlineData(2, new[] { 2, 0 })]
     [InlineData(2, new[] { 0, -1 })]
+    [InlineData(2, new[] { 0, 2 })]
     public void Order_InvalidInput_Throws(int numCourses, int[] flatPairs) =>
         Assert.ThrowsAny<ArgumentException>(() => CourseSchedule.Order(numCourses, Pairs(flatPairs)));
 
@@ -52,7 +55,8 @@ public class CourseScheduleTests
     public void LargeInput_ManyLongChains()
     {
         var pairs = LongChains().ToArray();
-        var order = CourseSchedule.Order(Chains * ChainLength, LongChains().ToArray());
+        var input = LongChains().ToArray();
+        var order = Phase5Run.Timed(() => CourseSchedule.Order(Chains * ChainLength, input));
         AssertValidOrder(order, Chains * ChainLength, pairs);
     }
 
@@ -60,7 +64,26 @@ public class CourseScheduleTests
     public void LargeInput_OneChainLoopsBack()
     {
         var pairs = LongChains().Append([0, ChainLength - 1]).ToArray();
-        Assert.Empty(CourseSchedule.Order(Chains * ChainLength, pairs));
+        Assert.Empty(Phase5Run.Timed(() => CourseSchedule.Order(Chains * ChainLength, pairs)));
+    }
+
+    [Fact]
+    public void LargeInput_DownwardChainsOnSharedFoundations()
+    {
+        var pairs = DownwardChains().ToArray();
+        var input = DownwardChains().ToArray();
+        var order = Phase5Run.Timed(() => CourseSchedule.Order(DownwardCourses + Foundations, input));
+        AssertValidOrder(order, DownwardCourses + Foundations, pairs);
+    }
+
+    /// <summary>Long chains where each course needs the next number up, plus a few shared courses.</summary>
+    private static IEnumerable<int[]> DownwardChains()
+    {
+        for (var course = 0; course < DownwardCourses; course++)
+        {
+            for (var f = 0; f < Foundations; f++) yield return [course, DownwardCourses + f];
+            if (course % ChainLength != ChainLength - 1) yield return [course, course + 1];
+        }
     }
 
     /// <summary>Separate long chains, with each chain's pairs listed from its far end.</summary>

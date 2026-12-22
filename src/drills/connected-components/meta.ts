@@ -17,14 +17,14 @@ export default {
     { call: 'connectedComponents(0, [])', returns: '[]' },
   ],
   constraints: [
-    'Throw an error if `n` is negative, or a link names a computer outside `0` to `n - 1`.',
+    'Throw an `Error` or `RangeError` of your own if `n` is negative, or a link names a computer outside `0` to `n - 1`. A `TypeError` from tripping over the bad value does not count.',
     'A link may be listed more than once, in either direction, and may join a computer to itself.',
     'Do not change the input.',
     'It has to scale: the biggest tests have 200,000 computers and nearly as many links, so going back over everything for each link is too slow.',
   ],
   think: [
-    'Suppose you already have the right groups and one more cable is plugged in. What can change?',
-    'For a single computer, how would you find everyone in its group, and how would you avoid doing that work again for the others?',
+    'With 5 computers and 3 links, what are the most and the fewest groups you could end up with?',
+    'With 200,000 computers and about as many links, how many times can you afford to look at each link?',
   ],
   hints: [
     'As you take the links one at a time, how could you tell quickly whether two computers are already in the same group, and merge two groups cheaply if not?',

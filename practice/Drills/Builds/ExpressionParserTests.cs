@@ -23,6 +23,10 @@ public class ExpressionParserTests
     [InlineData("1. + 2")]
     [InlineData("1.2.3")]
     [InlineData("1,5")]
+    [InlineData("1 +\f2")]                  // form feed
+    [InlineData("1\u00a0+ 2")]              // non-breaking space
+    [InlineData("1 + \u0662")]              // Arabic-Indic digit
+    [InlineData("\uff11 + 2")]              // full-width digit
     public void Tokenize_BadText_Throws(string source) =>
         Assert.Throws<FormatException>(() => ExpressionParser.Tokenize(source));
 
@@ -51,6 +55,8 @@ public class ExpressionParserTests
     [InlineData("2 ^ -2", 0.25)]
     [InlineData("2 ^ -2 ^ 2", 0.0625)]
     [InlineData("2 ^ -1 * 4", 2)]
+    [InlineData("2 ^ --2", 4)]
+    [InlineData("2 * --3", 6)]
     [InlineData("-2 * 3", -6)]
     [InlineData("2 * -3", -6)]
     [InlineData("4 / -2", -2)]
@@ -84,6 +90,9 @@ public class ExpressionParserTests
     [InlineData("1e3")]
     [InlineData("abs(1)")]
     [InlineData(".5 + 1")]
+    [InlineData("1 +\f2")]
+    [InlineData("1\u00a0+ 2")]
+    [InlineData("1 + \u0662")]
     public void Evaluate_Malformed_ThrowsFormatException(string source) =>
         Assert.Throws<FormatException>(() => ExpressionParser.Evaluate(source));
 
@@ -98,6 +107,17 @@ public class ExpressionParserTests
     [InlineData("10 ^ 400")]
     public void Evaluate_NotFinite_ThrowsArithmeticException(string source) =>
         Assert.ThrowsAny<ArithmeticException>(() => ExpressionParser.Evaluate(source));
+
+    [Fact]
+    public void Evaluate_NumberTooLargeToHold_ThrowsArithmeticException() =>
+        Assert.ThrowsAny<ArithmeticException>(() => ExpressionParser.Evaluate("1" + new string('0', 399)));
+
+    [Fact]
+    public void Evaluate_MalformedAndNotFinite_ThrowsEitherException()
+    {
+        var error = Record.Exception(() => ExpressionParser.Evaluate("1 / 0 +"));
+        Assert.True(error is FormatException or ArithmeticException, $"Got {error?.GetType().Name ?? "no exception"}");
+    }
 
     [Fact]
     public void Evaluate_StillWorksAfterAnError()
@@ -122,6 +142,15 @@ public class ExpressionParserTests
     {
         var group = "(" + string.Join("+", Enumerable.Repeat("1", 500)) + ")";
         var source = string.Join("+", Enumerable.Repeat(group, 200));
-        Assert.Equal(100_000, ExpressionParser.Evaluate(source), Tolerance);
+        Assert.Equal(100_000, Drills.Algorithms.Phase5Run.Timed(() => ExpressionParser.Evaluate(source)), Tolerance);
+    }
+
+    [Fact]
+    public void Evaluate_LargeRunsOfMixedOperators()
+    {
+        // 15 bracketed runs of 1,500 copies of "1+2*3-4/2", each worth 5.
+        var run = "(" + string.Join("+", Enumerable.Repeat("1+2*3-4/2", 1_500)) + ")";
+        var source = string.Join("+", Enumerable.Repeat(run, 15));
+        Assert.Equal(112_500, Drills.Algorithms.Phase5Run.Timed(() => ExpressionParser.Evaluate(source)), Tolerance);
     }
 }

@@ -1,8 +1,8 @@
 import type { Case } from '../types.ts';
 import { callCase, SCALE_BUDGET_MS } from '../runner/helpers.ts';
 
-const ROOM_SIDE = 300;
-const CORRIDOR_SIDE = 201;
+const ROOM_SIDE = 500;
+const CORRIDOR_SIDE = 249;
 
 const maze = (side: number, isWall: (r: number, c: number) => boolean) =>
   Array.from({ length: side }, (_, r) => Array.from({ length: side }, (_, c) => (isWall(r, c) ? '#' : '.')).join(''));
@@ -34,7 +34,7 @@ const rows: [string, string[], number][] = [
 export default [
   ...rows.map(([name, grid, expected]) => callCase(name, [grid], expected)),
   callCase('Does not change the input', [['...', '.#.', '...']], 4, { keepsInputs: true }),
-  callCase('Large open room', () => [maze(ROOM_SIDE, () => false)], 598, { budgetMs: SCALE_BUDGET_MS }),
-  callCase('Large winding corridor', () => [corridor()], 20_400, { budgetMs: SCALE_BUDGET_MS }),
+  callCase('Large open room', () => [maze(ROOM_SIDE, () => false)], 998, { budgetMs: SCALE_BUDGET_MS }),
+  callCase('Large winding corridor', () => [corridor()], 31_248, { budgetMs: SCALE_BUDGET_MS }),
   callCase('Large room with the finish sealed off', () => [sealed()], -1, { budgetMs: SCALE_BUDGET_MS }),
 ] satisfies Case[];

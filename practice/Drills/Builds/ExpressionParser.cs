@@ -36,10 +36,14 @@ namespace Drills.Builds;
 ///   or a character Tokenize rejects).
 /// - ArithmeticException (or a subclass such as DivideByZeroException): any step of the
 ///   calculation is not a finite number: dividing by zero, "0 ^ -1", "(-8) ^ 0.5" or
-///   "10 ^ 400", even if a later step would hide it.
+///   "10 ^ 400", even if a later step would hide it. A number too large to hold, such as one
+///   of 400 digits, counts too.
+/// For text that is both malformed and not finite, such as "1 / 0 +", either exception is
+/// accepted.
 ///
 /// The time taken must grow linearly with the length of the text: the biggest test is about
-/// 200,000 characters. Brackets and leading minuses nest at most 1,000 deep.
+/// 200,000 characters. Brackets and leading minuses nest at most 1,000 deep, and no run of
+/// operators outside brackets has more than 10,000 of them.
 ///
 /// Before coding, answer in chat: work out 1 + 2 * 3 ^ 2 - 4 by hand. In what order did you do
 /// the steps, and what told you the order? State your time and space costs.

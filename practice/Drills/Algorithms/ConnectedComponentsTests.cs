@@ -13,6 +13,8 @@ public class ConnectedComponentsTests
     [InlineData(3, new[] { 0, 1, 1, 0, 0, 1 }, new[] { "0,1", "2" })]                 // repeated links
     [InlineData(4, new[] { 0, 1, 1, 2, 2, 0 }, new[] { "0,1,2", "3" })]               // a loop of cables
     [InlineData(6, new[] { 0, 1, 2, 3, 4, 5, 1, 2 }, new[] { "0,1,2,3", "4,5" })]     // a later link joins two groups
+    [InlineData(3, new[] { 0, 1, 0, 2 }, new[] { "0,1,2" })]
+    [InlineData(4, new[] { 0, 1, 2, 1, 0, 3 }, new[] { "0,1,2,3" })]
     [InlineData(5, new[] { 4, 0, 3, 4, 2, 1 }, new[] { "0,3,4", "1,2" })]
     public void Find_ReturnsGroups(int n, int[] flatLinks, string[] expected) =>
         Assert.Equal(expected.Order(), Canonical(ConnectedComponents.Find(n, Links(flatLinks))));
@@ -21,6 +23,8 @@ public class ConnectedComponentsTests
     [InlineData(-1, new int[0])]
     [InlineData(3, new[] { 0, 3 })]
     [InlineData(3, new[] { -1, 0 })]
+    [InlineData(3, new[] { 3, 0 })]
+    [InlineData(3, new[] { 0, -1 })]
     public void Find_InvalidInput_Throws(int n, int[] flatLinks) =>
         Assert.ThrowsAny<ArgumentException>(() => ConnectedComponents.Find(n, Links(flatLinks)));
 
@@ -41,7 +45,8 @@ public class ConnectedComponentsTests
             for (var i = length - 1; i > 0; i--)
                 links.Add([start + i, start + i - 1]);
 
-        var groups = ConnectedComponents.Find(chains * length, [.. links]);
+        int[][] input = [.. links];
+        var groups = Phase5Run.Timed(() => ConnectedComponents.Find(chains * length, input));
 
         var sorted = groups.Select(g => g.Order().ToArray()).OrderBy(g => g[0]).ToArray();
         Assert.Equal(chains, sorted.Length);
@@ -55,7 +60,7 @@ public class ConnectedComponentsTests
         const int size = 100_000;
         var links = Enumerable.Range(0, size - 1).Select(i => new[] { i, size - 1 }).ToArray();
 
-        var group = Assert.Single(ConnectedComponents.Find(size, links));
+        var group = Assert.Single(Phase5Run.Timed(() => ConnectedComponents.Find(size, links)));
         Assert.Equal(Enumerable.Range(0, size), group.Order());
     }
 

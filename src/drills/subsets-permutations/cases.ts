@@ -42,6 +42,20 @@ const keepsInput = (name: string, method: Method) =>
     t.equal(nums, [3, 1, 2], 'the input afterwards');
   });
 
+const freshResults = (name: string, method: Method, input: number[] = [1, 2, 3]) =>
+  scenario(name, (subject, t) => {
+    const a = make(subject);
+    const nums = [...input];
+    const first = a[method](nums);
+    checkShape(t, first);
+    const expected = canonical(method, first);
+    t.ok(!first.includes(nums), 'a result is the input array itself');
+    t.equal(new Set(first).size, first.length, 'number of separate arrays among the results');
+    for (const row of first) row.fill(99);
+    t.equal(nums, input, 'the input after changing the results');
+    t.equal(canonical(method, a[method](nums)), expected, 'asking again after changing the results');
+  });
+
 export default [
   exact('Subsets of three numbers', 'subsets', [1, 2, 3], [[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]]),
   exact('Subsets of nothing', 'subsets', [], [[]]),
@@ -54,6 +68,9 @@ export default [
   exact('Permutations with negatives and zero', 'permutations', [0, -5, 4], [[0, -5, 4], [0, 4, -5], [-5, 0, 4], [-5, 4, 0], [4, 0, -5], [4, -5, 0]]),
   keepsInput('subsets does not change the input', 'subsets'),
   keepsInput('permutations does not change the input', 'permutations'),
+  freshResults('subsets returns new arrays', 'subsets'),
+  freshResults('permutations returns new arrays', 'permutations'),
+  freshResults('permutations of one number returns a new array', 'permutations', [7]),
   scenario('The same object can be asked again', (subject, t) => {
     const a = make(subject);
     a.subsets([1, 2, 3]);

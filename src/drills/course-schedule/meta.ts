@@ -16,10 +16,10 @@ export default {
     { call: 'courseOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]])', returns: '[0, 1, 2, 3]', note: '[0, 2, 1, 3] is accepted too' },
   ],
   constraints: [
-    'Throw an error if `numCourses` is negative, or a pair names a course outside `0` to `numCourses - 1`.',
+    'Throw an `Error` or `RangeError` of your own if `numCourses` is negative, or a pair names a course outside `0` to `numCourses - 1`. A `TypeError` from tripping over the bad value does not count.',
     '`numCourses` may be 0. The same pair may appear more than once, and a course may name itself (which makes the schedule impossible).',
     'Do not change the input.',
-    'The time taken must grow linearly with the number of courses plus pairs. The biggest test has 100,000 courses, with chains 5,000 courses long.',
+    'The time taken must grow linearly with the number of courses plus pairs. The biggest tests have about 150,000 courses and 900,000 pairs, with chains 5,000 courses long.',
   ],
   think: [
     'Which courses could you take on day one? What changes once you have taken one?',

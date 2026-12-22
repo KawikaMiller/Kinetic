@@ -13,8 +13,8 @@ namespace Drills.Algorithms;
 ///
 /// Constraints: at least one row and one column; all rows the same length, holding only '.'
 /// and '#'. If the start or the finish is a wall, return -1. Do not change the input array.
-/// The time taken must grow linearly with the number of cells: the biggest mazes have 90,000,
-/// and the longest answer is over 20,000 moves.
+/// The time taken must grow linearly with the number of cells: the biggest mazes have 250,000,
+/// and the longest answer is over 30,000 moves.
 ///
 /// Before coding, answer in chat: how many routes might there be through an open maze?
 /// What are the time and space costs you are aiming for?
