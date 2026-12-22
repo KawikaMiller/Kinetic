@@ -133,7 +133,8 @@
 `integer(23414)        // '23,414' — an exact whole count with separators (sig() rounds to 3 figures)
 `pad2(7), clock(605)   // '07', '10:05'
 `joinList(['a', 'b', 'c'])  // 'a, b and c' ('a and b' for two, the item alone for one): the list-in-a-caption sentence
-`dollars(12.5)         // '$12.50' — a dollar amount to the cent (autoscaling, graceful-degradation, object-storage, serverless-cold-starts)
+`fixedHalfUp(19702 / 40000, 4) // '0.4926' — toFixed with ties rounded away from zero, despite float noise
+dollars(12.5)         // '$12.50' — a dollar amount to the cent (autoscaling, graceful-degradation, object-storage, serverless-cold-starts)
 `latency(50_000)       // '50 µs' — a time in ns, in ns / µs / ms / s (memory-hierarchy)
 `humanDuration(50_000) // '14 hours' — seconds in s / min / hours / days / years; singular at exactly 1 ('1 day')
 `                      // past a million years a power of ten, never a raw float: '3.2 × 10²⁹² years' (no-break spaces round ×)
@@ -421,7 +422,13 @@
 ````ts
 `const store = createPersistedStore('overview-open', {}, isBooleanRecord); // key, fallback, shape guard
 `usePersistedStore(store)                                                   // value; re-renders on set
+`store.update((current) => ({ ...current, [id]: true }))                    // change part of a value: re-reads first
+`useSaveFailed(store)                                                       // true while the value is not saved
+`createPersistedStore(key, {}, guard, { repair: repairEntries(fix) })       // keep the good entries of a bad map
 ````
+`Stores follow writes made in other tabs. A stored value that could not be fully read is copied to
+``kinetic:<key>:backup` before it is first overwritten. Where the learner typed something, use `update`
+`and show a "not saved" message when `useSaveFailed` is true.
 `The shape guard is required: a stored value that fails it (hand-edited, older schema, `null`)
 `reads as the fallback instead of crashing a component. Guards provided: `isStringArray`,
 ``isBooleanRecord`; `parseStored` is the pure, tested core.

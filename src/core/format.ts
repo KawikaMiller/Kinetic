@@ -5,7 +5,7 @@
 export const NA = '–';
 
 /** Digits kept when clearing float noise before rounding: enough to keep real digits, too few to keep the error. */
-const NOISE_FREE_DIGITS = 12;
+const NOISE_FREE_DIGITS = 15;
 
 /**
  * `x` to `dp` decimals with ties rounded away from zero, as done by hand. `toFixed` rounds the stored

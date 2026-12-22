@@ -82,6 +82,9 @@ describe('format', () => {
     expect(fixedHalfUp(1e-20, 3)).toBe('0.000');
     expect(fixedHalfUp(2, 3)).toBe('2.000');
     expect(fixedHalfUp(Infinity, 2)).toBe('Infinity');
+    expect(fixedHalfUp(123456789012.345, 3)).toBe('123456789012.345');
+    expect(fixedHalfUp(98765432109.87, 2)).toBe('98765432109.87');
+    expect(fixedHalfUp(1e14 + 1, 0)).toBe('100000000000001');
   });
 
   it('duration switches from ms to seconds at 1s', () => {
