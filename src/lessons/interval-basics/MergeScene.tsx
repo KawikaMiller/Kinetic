@@ -1,0 +1,72 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { StageFrame } from '../../components/StageFrame';
+import { Legend, Stat, Stats, Toggle } from '../../components/ui';
+import { usePlayer } from '../../core/usePlayer';
+import { IntervalControls } from '../sweep-line/IntervalControls';
+import { Timeline } from '../sweep-line/Timeline';
+import { useIntervals } from '../sweep-line/useIntervals';
+import { scanFrames } from './frames';
+import { MERGE_PRESETS } from './presets';
+
+const STEP_MS = 1100;
+
+/** Scene 2: one pass against the last block, with the two classic bugs behind switches. */
+export function MergeScene({ picker }: { picker: ReactNode }) {
+  const state = useIntervals(MERGE_PRESETS[0].intervals);
+  const [sorted, setSorted] = useState(true);
+  const [keepLaterEnd, setKeepLaterEnd] = useState(true);
+  const run = useMemo(() => scanFrames(state.intervals, { sorted, keepLaterEnd }), [state.intervals, sorted, keepLaterEnd]);
+  const player = usePlayer(run.frames, { interval: STEP_MS });
+  const f = player.frame;
+  const done = new Set(f.done);
+  const wrong = f.correct === false;
+
+  return (
+    <StageFrame
+      player={player}
+      height={300}
+      stats={
+        <Stats>
+          <Stat label="Visited" value={`${f.done.length} of ${state.intervals.length}`} />
+          <Stat label="Output blocks" value={f.out.length} color={wrong ? 'var(--bad)' : 'var(--ok)'} />
+          <Stat
+            label="Same as the true union?"
+            value={f.correct === null ? '–' : f.correct ? 'yes' : 'no'}
+            color={f.correct === null ? undefined : wrong ? 'var(--bad)' : 'var(--ok)'}
+            sub="checked when the pass ends"
+          />
+        </Stats>
+      }
+      legend={
+        <Legend
+          items={[
+            { color: 'var(--hi)', label: 'being visited', shape: 'square' },
+            { color: 'var(--info)', label: 'visited', shape: 'square' },
+            { color: 'var(--dim)', label: 'not reached', shape: 'square' },
+            { color: 'var(--ok)', label: 'output (bottom row)', shape: 'square' },
+            { color: 'var(--bad)', label: 'wrong output', shape: 'square' },
+          ]}
+        />
+      }
+      controls={[
+        <>
+          {picker}
+          <Toggle label="Sort by start" value={sorted} onChange={setSorted} />
+          <Toggle label="When joining, end =" value={keepLaterEnd} onChange={setKeepLaterEnd} off="newest end" on="later end" />
+        </>,
+        <IntervalControls key="list" state={state} presets={MERGE_PRESETS} />,
+      ]}
+    >
+      <div className="iv-stage stage-pad">
+        <Timeline
+          intervals={state.intervals}
+          tone={(i) => (f.current === i ? 'hi' : done.has(i) ? 'info' : 'dim')}
+          extra={f.out}
+          extraTone={wrong ? 'bad' : 'ok'}
+          onDrag={state.drag}
+          ariaLabel={`${state.intervals.length} intervals and the output built so far`}
+        />
+      </div>
+    </StageFrame>
+  );
+}
