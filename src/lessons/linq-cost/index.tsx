@@ -11,7 +11,7 @@ const lesson: LessonModule = {
       'Entity Framework and other IQueryable providers, where each enumeration is another database query',
       'Reading files or API pages through iterator methods, where a second pass reads everything again',
       'Hot paths in games and servers, where delegate and iterator allocations add GC pressure',
-      'Code review: the "possible multiple enumeration" warning that analysers and IDEs raise',
+      'Code review: the "possible multiple enumeration" warning in Rider and ReSharper, or CA1851 if you turn it on',
     ],
     why: 'The classic C# bugs here are quiet: a query that changes its answer later, a method that hits the database three times, an exception thrown far from the line that caused it, and a ToList() added everywhere "to be safe". Knowing when a query runs and what each call really reads lets you choose on purpose.',
     watch:
@@ -26,9 +26,9 @@ const lesson: LessonModule = {
   ],
   keyIdeas: [
     'Deferred: defining a query runs nothing; it reads the source and captured variables when you enumerate it.',
-    'Each enumeration runs the whole query again; materialise once with ToList() when you need the result more than once.',
+    'Each enumeration starts the query again from the top; materialise once with ToList() when you need the result more than once.',
     'Where and Select stream; OrderBy, GroupBy and Reverse hold items before the first one comes out.',
-    'ToList() costs time and memory in proportion to the result, so skip it when one early-exit pass is enough.',
+    'ToList() reads the whole source and keeps a copy of the result, so skip it when one early-exit pass is enough.',
   ],
   quiz: [
     {
@@ -43,15 +43,15 @@ const lesson: LessonModule = {
       why: 'Where stores a reference to the list, not a copy, and reads it during the foreach. The "collection was modified" exception only happens if you change the list while a loop is in the middle of reading it, not before the loop starts.',
     },
     {
-      q: '`big` is `LoadOrders().Where(…)`, an iterator-method source. You call `big.Count()` then `foreach` over `big`. What happens?',
+      q: '`big` is `LoadOrders().Where(…)`, over an iterator method. After `big.Count()` and a `foreach`, how often has the body of LoadOrders run?',
       options: [
-        'LoadOrders runs twice, once for each of the two uses',
-        'LoadOrders runs once and Count caches the matches',
-        'LoadOrders runs once because foreach reuses the count',
-        'LoadOrders runs when `big` is declared and never again',
+        'Twice: each enumeration starts the body again',
+        'Once: Count caches the matches for the foreach',
+        'Once: the foreach reuses what Count has read',
+        'Once, at the line that declared `big`, only',
       ],
       answer: 0,
-      why: 'Nothing is cached. Each enumeration asks the iterator method for a fresh enumerator, which starts from the top. If the second pass is expensive or could give different data, call ToList() once and use the list.',
+      why: 'The method is called once, on the declaring line, and that call runs none of its body: it returns an object. Each enumeration of `big` then asks that object for a fresh enumerator, which runs the body from the top. Nothing is cached. If a second pass is expensive or could give different data, call ToList() once and use the list.',
     },
     {
       q: 'Why can `OrderBy(x => x).Take(1)` not stop after reading one item?',
@@ -69,7 +69,7 @@ const lesson: LessonModule = {
       options: [
         'When all you then do is `Any()` on a large lazy source',
         'When you loop over the result three separate times',
-        'When the source list will change before you read it',
+        'When the list will change, but you need the answers as of now',
         'When the source is a database query used twice',
       ],
       answer: 0,

@@ -149,7 +149,7 @@ const both = (ranList: number[], ranIter: number[], produced: number[]): SkipOp[
 export const SKIP_OPS: SkipOp[] = [
   { id: 'toList', call: 'Select(Ten).ToList()', lambda: 'selector', measured: both(ALL, ALL, ALL), note: 'The baseline: everything is read and every value is converted.' },
   { id: 'count', call: 'Select(Ten).Count()', lambda: 'selector', measured: both(ALL, ALL, ALL), note: 'Count() still runs the selector on every item, even though the count does not depend on it.' },
-  { id: 'any', call: 'Select(Ten).Any()', lambda: 'selector', measured: both([], [0], [0]), note: 'Over a List, Any() knows the length and never calls the selector at all.' },
+  { id: 'any', call: 'Select(Ten).Any()', lambda: 'selector', measured: both([], [0], [0]), note: 'Over a List, Any() knows the length and never calls the selector. An iterator has no known length, so one item is produced and converted.' },
   { id: 'first', call: 'Select(Ten).First()', lambda: 'selector', measured: both([0], [0], [0]), note: 'One item is all it needs.' },
   { id: 'elementAt', call: 'Select(Ten).ElementAt(3)', lambda: 'selector', measured: both([3], [3], [0, 1, 2, 3]), note: 'The selector runs once. An iterator still has to produce the three items before it.' },
   { id: 'last', call: 'Select(Ten).Last()', lambda: 'selector', measured: both([5], [5], ALL), note: 'A List jumps to the end. An iterator must be walked to the end, but only the last item is converted.' },
@@ -179,10 +179,10 @@ export interface AllocRow {
 export const ALLOC_ROWS: AllocRow[] = [
   { id: 'loop', code: 'foreach (var x in list)', bytes: { 10: 0, 100: 0, 1000: 0 } },
   { id: 'where', code: 'list.Where(x => x > -1)   // defined only', bytes: { 10: 72, 100: 72, 1000: 72 } },
-  { id: 'capture', code: 'list.Where(x => x > min)  // captures a local', bytes: { 10: 160, 100: 160, 1000: 160 } },
+  { id: 'capture', code: 'list.Where(x => x > min)  // captures a local, defined only', bytes: { 10: 160, 100: 160, 1000: 160 } },
   { id: 'chain', code: 'foreach over Where(…).Select(…)', bytes: { 10: 152, 100: 152, 1000: 152 } },
   { id: 'toList', code: 'list.ToList()', bytes: { 10: 96, 100: 456, 1000: 4056 } },
-  { id: 'whereToList', code: 'list.Where(all).ToList()', bytes: { 10: 168, 100: 528, 1000: 4128 } },
+  { id: 'whereToList', code: 'list.Where(x => x > -1).ToList()', bytes: { 10: 168, 100: 528, 1000: 4128 } },
   { id: 'addLoop', code: 'new List<int>() + Add in a loop', bytes: { 10: 216, 100: 1184, 1000: 8424 } },
   { id: 'orderBy', code: 'foreach over list.OrderBy(x => x)', bytes: { 10: 400, 100: 1480, 1000: 12280 } },
 ];

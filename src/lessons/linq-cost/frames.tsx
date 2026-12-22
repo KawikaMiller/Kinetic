@@ -99,7 +99,7 @@ export function twiceFrames(need: Need, mode: Materialise): TwiceFrame[] {
   rec.set({ at: null });
   const total = rec.get().total;
   let end;
-  if (mode === 'no' && need === 'all') end = <><span className="hl bad">{total} reads</span> for {ORDERS.length} items: each operator ran the whole query from the start. With a database or a file behind it, that is three trips.</>;
+  if (mode === 'no' && need === 'all') end = <><span className="hl bad">{total} reads</span> for {ORDERS.length} items: each operator started the query again from the top (<code>Any()</code> stopped early). With a database or a file behind it, that is three trips.</>;
   else if (mode === 'no') end = <><span className="hl ok">{total} reads</span>. <code>Any()</code> alone stops early, so <code>ToList()</code> here would only add work and memory.</>;
   else if (need === 'all') end = <><span className="hl ok">{total} reads</span>, once. <code>Count</code>, <code>Any</code> and <code>foreach</code> now work on the stored list.</>;
   else end = <><span className="hl bad">{total} reads</span> to answer a question <code>Any()</code> settles in {passReads('Any').length}. <code>ToList()</code> is not free.</>;
@@ -135,8 +135,7 @@ export function streamFrames(op: StreamOp, k: StreamTake): StreamFrame[] {
         rec.snap(<><code>Where</code> reads <b>{x}</b> and rejects it, so it asks for the next.</>, undefined, patch);
       }
     } else {
-      const buffer = [...rec.get().buffer].sort((a, b) => a - b);
-      rec.snap(<>Now that it has everything, <code>OrderBy</code> can hand out <b>{s.out}</b>.</>, undefined, { line: 1, at: null, buffer, out: [...rec.get().out, s.out!] });
+      rec.snap(<>Now that it has everything, <code>OrderBy</code> can hand out <b>{s.out}</b>, the next smallest it holds.</>, undefined, { line: 1, at: null, out: [...rec.get().out, s.out!] });
     }
   }
   rec.set({ at: null });

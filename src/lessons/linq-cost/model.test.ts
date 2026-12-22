@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { expectCaption } from '../../core/testing/captions';
 import { deferFrames, streamFrames, twiceFrames } from './frames';
-import { ALLOC_ROWS, INT_BYTES, ORDERS, SIZES, SKIP_ITEMS, SKIP_OPS, deferRun, sourceReads, streamRun } from './model';
+import { ALLOC_ROWS, INT_BYTES, ORDERS, SIZES, SKIP_ITEMS, SKIP_OPS, deferRun, isBig, skipOp, sourceReads, streamRun, type SkipOpId } from './model';
 
 /** The expected numbers in this file were printed by the same C# on .NET 10.0.15. */
 
@@ -33,20 +33,47 @@ describe('streaming and buffering', () => {
 });
 
 describe('measured tables', () => {
-  it('only touches real items, and lists never have a produced row', () => {
-    for (const op of SKIP_OPS) {
-      for (const t of Object.values(op.measured)) for (const i of [...t.ran, ...t.produced]) expect(SKIP_ITEMS[i]).toBeDefined();
-      expect(op.measured.list.produced).toEqual([]);
-    }
+  /** Values the lambda ran on over a List, then over an iterator, then values the iterator produced: as logged by C#. */
+  const LOGGED: Record<SkipOpId, [string, string, string]> = {
+    toList: ['528164', '528164', '528164'],
+    count: ['528164', '528164', '528164'],
+    any: ['', '5', '5'],
+    first: ['5', '5', '5'],
+    elementAt: ['1', '1', '5281'],
+    last: ['4', '4', '528164'],
+    skipTake: ['81', '5281', '5281'],
+    reverseFirst: ['4', '4', '528164'],
+    contains: ['52', '52', '52'],
+    orderFirst: ['528164', '528164', '528164'],
+    orderCount: ['', '', '528164'],
+    orderContains: ['', '', '528'],
+  };
+  const values = (indices: number[]) => indices.map((i) => SKIP_ITEMS[i]).join('');
+
+  it.each(Object.entries(LOGGED) as [SkipOpId, [string, string, string]][])('%s matches the log', (id, logged) => {
+    const { list, iterator } = skipOp(id).measured;
+    expect([values(list.ran), values(iterator.ran), values(iterator.produced)]).toEqual(logged);
+    expect(list.produced).toEqual([]);
   });
-  it('a lambda never runs on an item an iterator did not produce', () => {
-    for (const op of SKIP_OPS) for (const i of op.measured.iterator.ran) expect(op.measured.iterator.produced).toContain(i);
+  it('covers every call shown', () => expect(SKIP_OPS.map((o) => o.id)).toEqual(Object.keys(LOGGED)));
+
+  it('allocation rows match the measured bytes at 10, 100 and 1000', () => {
+    expect(Object.fromEntries(ALLOC_ROWS.map((r) => [r.id, SIZES.map((n) => r.bytes[n])]))).toEqual({
+      loop: [0, 0, 0],
+      where: [72, 72, 72],
+      capture: [160, 160, 160],
+      chain: [152, 152, 152],
+      toList: [96, 456, 4056],
+      whereToList: [168, 528, 4128],
+      addLoop: [216, 1184, 8424],
+      orderBy: [400, 1480, 12280],
+    });
   });
   it('copies cost at least the data they hold', () => {
     const copy = ALLOC_ROWS.find((r) => r.id === 'toList')!;
     for (const n of SIZES) expect(copy.bytes[n]).toBeGreaterThanOrEqual(n * INT_BYTES);
   });
-  it('the orders scene has a first item that does not match', () => expect(ORDERS[0]).toBeLessThan(5));
+  it('the orders scene has a first item that does not match', () => expect(isBig(ORDERS[0])).toBe(false));
 });
 
 describe('captions', () => {
