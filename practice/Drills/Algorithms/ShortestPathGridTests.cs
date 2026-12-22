@@ -35,7 +35,7 @@ public class ShortestPathGridTests
     public void LargeOpenRoom()
     {
         var maze = Maze(500, (_, _) => false);
-        Assert.Equal(998, Phase5Run.Timed(() => ShortestPathGrid.Solve(maze)));
+        Assert.Equal(998, GuardedRun.Run(() => ShortestPathGrid.Solve(maze)));
     }
 
     [Fact]
@@ -43,14 +43,14 @@ public class ShortestPathGridTests
     {
         // Every other row is a wall with one gap, alternately at the right and left ends.
         var maze = Maze(249, (r, c) => r % 2 == 1 && c != (r % 4 == 1 ? 248 : 0));
-        Assert.Equal(31_248, Phase5Run.Timed(() => ShortestPathGrid.Solve(maze)));
+        Assert.Equal(31_248, GuardedRun.Run(() => ShortestPathGrid.Solve(maze)));
     }
 
     [Fact]
     public void LargeRoom_FinishSealedOff()
     {
         var maze = Maze(500, (r, c) => (r == 499 && c == 498) || (r == 498 && c == 499));
-        Assert.Equal(-1, Phase5Run.Timed(() => ShortestPathGrid.Solve(maze)));
+        Assert.Equal(-1, GuardedRun.Run(() => ShortestPathGrid.Solve(maze)));
     }
 
     private static string[] Maze(int side, Func<int, int, bool> isWall) =>

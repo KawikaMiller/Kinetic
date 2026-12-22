@@ -56,7 +56,7 @@ public class CourseScheduleTests
     {
         var pairs = LongChains().ToArray();
         var input = LongChains().ToArray();
-        var order = Phase5Run.Timed(() => CourseSchedule.Order(Chains * ChainLength, input));
+        var order = GuardedRun.Run(() => CourseSchedule.Order(Chains * ChainLength, input));
         AssertValidOrder(order, Chains * ChainLength, pairs);
     }
 
@@ -64,7 +64,7 @@ public class CourseScheduleTests
     public void LargeInput_OneChainLoopsBack()
     {
         var pairs = LongChains().Append([0, ChainLength - 1]).ToArray();
-        Assert.Empty(Phase5Run.Timed(() => CourseSchedule.Order(Chains * ChainLength, pairs)));
+        Assert.Empty(GuardedRun.Run(() => CourseSchedule.Order(Chains * ChainLength, pairs)));
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class CourseScheduleTests
     {
         var pairs = DownwardChains().ToArray();
         var input = DownwardChains().ToArray();
-        var order = Phase5Run.Timed(() => CourseSchedule.Order(DownwardCourses + Foundations, input));
+        var order = GuardedRun.Run(() => CourseSchedule.Order(DownwardCourses + Foundations, input));
         AssertValidOrder(order, DownwardCourses + Foundations, pairs);
     }
 

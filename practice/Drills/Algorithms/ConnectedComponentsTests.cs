@@ -46,7 +46,7 @@ public class ConnectedComponentsTests
                 links.Add([start + i, start + i - 1]);
 
         int[][] input = [.. links];
-        var groups = Phase5Run.Timed(() => ConnectedComponents.Find(chains * length, input));
+        var groups = GuardedRun.Run(() => ConnectedComponents.Find(chains * length, input));
 
         var sorted = groups.Select(g => g.Order().ToArray()).OrderBy(g => g[0]).ToArray();
         Assert.Equal(chains, sorted.Length);
@@ -60,7 +60,7 @@ public class ConnectedComponentsTests
         const int size = 100_000;
         var links = Enumerable.Range(0, size - 1).Select(i => new[] { i, size - 1 }).ToArray();
 
-        var group = Assert.Single(Phase5Run.Timed(() => ConnectedComponents.Find(size, links)));
+        var group = Assert.Single(GuardedRun.Run(() => ConnectedComponents.Find(size, links)));
         Assert.Equal(Enumerable.Range(0, size), group.Order());
     }
 

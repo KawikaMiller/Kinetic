@@ -36,14 +36,14 @@ public class NumberOfIslandsTests
     public void LargeMap_BigSquareIslands()
     {
         var map = Map(400, (r, c) => r % 50 != 49 && c % 50 != 49);
-        Assert.Equal(64, Phase5Run.Timed(() => NumberOfIslands.Count(map)));
+        Assert.Equal(64, GuardedRun.Run(() => NumberOfIslands.Count(map)));
     }
 
     [Fact]
     public void LargeMap_ManyTinyIslands()
     {
         var map = Map(500, (r, c) => (r + c) % 2 == 0);
-        Assert.Equal(125_000, Phase5Run.Timed(() => NumberOfIslands.Count(map)));
+        Assert.Equal(125_000, GuardedRun.Run(() => NumberOfIslands.Count(map)));
     }
 
     private static string[] Map(int side, Func<int, int, bool> isLand) =>

@@ -142,7 +142,7 @@ public class ExpressionParserTests
     {
         var group = "(" + string.Join("+", Enumerable.Repeat("1", 500)) + ")";
         var source = string.Join("+", Enumerable.Repeat(group, 200));
-        Assert.Equal(100_000, Drills.Algorithms.Phase5Run.Timed(() => ExpressionParser.Evaluate(source)), Tolerance);
+        Assert.Equal(100_000, GuardedRun.Run(() => ExpressionParser.Evaluate(source)), Tolerance);
     }
 
     [Fact]
@@ -151,6 +151,6 @@ public class ExpressionParserTests
         // 15 bracketed runs of 1,500 copies of "1+2*3-4/2", each worth 5.
         var run = "(" + string.Join("+", Enumerable.Repeat("1+2*3-4/2", 1_500)) + ")";
         var source = string.Join("+", Enumerable.Repeat(run, 15));
-        Assert.Equal(112_500, Drills.Algorithms.Phase5Run.Timed(() => ExpressionParser.Evaluate(source)), Tolerance);
+        Assert.Equal(112_500, GuardedRun.Run(() => ExpressionParser.Evaluate(source)), Tolerance);
     }
 }

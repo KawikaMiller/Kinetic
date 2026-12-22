@@ -74,7 +74,7 @@ public class SubsetsPermutationsTests
     {
         var nums = Spread(16);
         var input = Spread(16);
-        var results = Phase5Run.Timed(() => SubsetsPermutations.Subsets(input));
+        var results = GuardedRun.Run(() => SubsetsPermutations.Subsets(input));
 
         Assert.Equal(1 << 16, results.Length);
         var allowed = nums.ToHashSet();
@@ -87,7 +87,7 @@ public class SubsetsPermutationsTests
     {
         var nums = Spread(8);
         var input = Spread(8);
-        var results = Phase5Run.Timed(() => SubsetsPermutations.Permutations(input));
+        var results = GuardedRun.Run(() => SubsetsPermutations.Permutations(input));
 
         Assert.Equal(40_320, results.Length);
         Assert.All(results, r => Assert.Equal(nums, r.Order()));
