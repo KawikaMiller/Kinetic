@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Worker } from 'node:worker_threads';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DRILLS_DIR = path.join(ROOT, 'src', 'drills');
@@ -61,8 +62,34 @@ const dim = (s) => paint(2, s);
 // A promise the learner's code rejects and nobody awaits must not take the runner (or --watch) down with it.
 process.on('unhandledRejection', (error) => console.error(red(`Unhandled rejection: ${error instanceof Error ? error.message : error}`)));
 
+/** A whole run that takes longer than this is stopped. The environment override is for the test. */
+const RUN_LIMIT_MS = Number(process.env.DRILL_TIMEOUT_MS) || 60_000;
+
+// Code that loops on `await` or never loops back at all starves every timer on this thread, the per-case
+// time limit included. Only another thread can still stop it.
+function startWatchdog() {
+  const message = `\nStopped: still running after ${RUN_LIMIT_MS / 1000} s. The case after the last one above never finished.\n`;
+  return new Worker(
+    `const { workerData } = require('node:worker_threads');
+     setTimeout(() => {
+       require('node:fs').writeSync(2, workerData.message);
+       process.kill(process.pid, 'SIGKILL');
+     }, workerData.limit);`,
+    { eval: true, workerData: { message, limit: RUN_LIMIT_MS } },
+  );
+}
+
 let runNumber = 0;
 async function runOnce() {
+  const watchdog = startWatchdog();
+  const solved = await runFile();
+  // Stand the watchdog down only once the event loop answers again: a loop the file left behind would block it.
+  await new Promise((resolve) => setImmediate(resolve));
+  await watchdog.terminate();
+  return solved;
+}
+
+async function runFile() {
   console.log(`${paint(1, meta.title)} ${dim(`(${path.relative(ROOT, file)})`)}`);
   let subject;
   const capture = createOutputCapture();
@@ -120,5 +147,7 @@ if (flag('watch')) {
     }, 150);
   });
 } else {
-  process.exitCode = (await runOnce()) ? 0 : 1;
+  const code = (await runOnce()) ? 0 : 1;
+  // Timers the file left running would otherwise keep the process alive. Exit once the output is flushed.
+  process.stdout.write('', () => process.exit(code));
 }
