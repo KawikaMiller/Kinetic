@@ -39,7 +39,7 @@ export default [
     ['n=007', 'n', 7],
   ]),
   scenario('Invalid entries throw, matching or not', (subject, t) => {
-    for (const bad of ['a', 'a=', '=5', 'a=x', 'a=-', 'a=1.5', 'a=1=2', 'a=--1', 'a=3-', 'a=1;b', 'a=1;b=12z', 'a=1,a=2']) {
+    for (const bad of ['a', 'a=', '=5', 'a=x', 'a=-', 'a=1.5', 'a=1=2', 'a=--1', 'a=3-', 'a=1;b', 'a=1;b=12z', 'a=1,a=2', 'a=+1', 'a= 1', 'a=1 ']) {
       t.throws(() => (subject as SumFor)(countedText(bad).view, 'a'), `"${bad}"`);
     }
   }),

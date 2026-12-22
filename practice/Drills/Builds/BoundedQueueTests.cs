@@ -10,6 +10,9 @@ public class BoundedQueueTests
 
     private static void Put<T>(BoundedQueue<T> queue, T item) => Run(() => queue.Put(item)).MustFinish("Put");
 
+    /// <summary>Count, read with a time limit: it may need whatever a waiting Put or Take is holding.</summary>
+    private static int CountOf<T>(BoundedQueue<T> queue) => GuardedRun.Run(() => queue.Count);
+
     private static T Take<T>(BoundedQueue<T> queue)
     {
         T taken = default!;
@@ -24,16 +27,16 @@ public class BoundedQueueTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new BoundedQueue<int>(capacity));
 
     [Fact]
-    public void NewQueue_IsEmpty() => Assert.Equal(0, new BoundedQueue<int>(3).Count);
+    public void NewQueue_IsEmpty() => Assert.Equal(0, CountOf(new BoundedQueue<int>(3)));
 
     [Fact]
     public void WithRoom_PutReturnsAtOnce_AndTakeReturnsTheItem()
     {
         var queue = new BoundedQueue<string>(2);
         Put(queue, "a");
-        Assert.Equal(1, queue.Count);
+        Assert.Equal(1, CountOf(queue));
         Assert.Equal("a", Take(queue));
-        Assert.Equal(0, queue.Count);
+        Assert.Equal(0, CountOf(queue));
     }
 
     [Fact]
@@ -56,7 +59,7 @@ public class BoundedQueueTests
         Put(queue, "z");
         take.MustFinish("the waiting Take");
         Assert.Equal("z", taken);
-        Assert.Equal(0, queue.Count);
+        Assert.Equal(0, CountOf(queue));
     }
 
     [Fact]
@@ -66,11 +69,11 @@ public class BoundedQueueTests
         Put(queue, "a");
         var second = Run(() => queue.Put("b"));
         Assert.False(second.FinishesWithin(RigThread.Settle), "Put returned on a full queue");
-        Assert.Equal(1, queue.Count);
+        Assert.Equal(1, CountOf(queue));
 
         Assert.Equal("a", Take(queue));
         second.MustFinish("the waiting Put");
-        Assert.Equal(1, queue.Count);
+        Assert.Equal(1, CountOf(queue));
         Assert.Equal("b", Take(queue));
     }
 
@@ -86,7 +89,7 @@ public class BoundedQueueTests
         Assert.Equal("a", Take(queue));
         Thread.Sleep(RigThread.Settle);
         Assert.Equal(1, puts.Count(p => p.FinishesWithin(TimeSpan.Zero)));
-        Assert.Equal(1, queue.Count);
+        Assert.Equal(1, CountOf(queue));
 
         string[] rest = [Take(queue), Take(queue)];
         Assert.Equal(["b", "c"], rest.Order().ToArray());
@@ -105,7 +108,7 @@ public class BoundedQueueTests
         foreach (var item in new[] { "first", "second", "third" }) Put(queue, item);
         foreach (var take in takes) take.MustFinish("a waiting Take");
         Assert.Equal(["first", "second", "third"], got.Order().ToArray());
-        Assert.Equal(0, queue.Count);
+        Assert.Equal(0, CountOf(queue));
     }
 
     [Fact]
@@ -152,6 +155,6 @@ public class BoundedQueueTests
             foreach (var fromOne in list.GroupBy(n => n / each))
                 Assert.Equal(fromOne.Order(), fromOne);
         }
-        Assert.Equal(0, queue.Count);
+        Assert.Equal(0, CountOf(queue));
     }
 }

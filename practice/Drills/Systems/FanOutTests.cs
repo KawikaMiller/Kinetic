@@ -80,6 +80,18 @@ public class FanOutTests
     }
 
     [Fact]
+    public async Task MapAsync_ReturnsItsTask_WhileCallsAreStillUnfinished()
+    {
+        var slow = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<string[]>? returned = null;
+        var call = RigThread.Start(() => returned = FanOut.MapAsync(["a", "b", "c"], 2, _ => slow.Task));
+        Assert.True(call.FinishesWithin(TimeSpan.FromSeconds(5)), "MapAsync did not return while its calls were unfinished: is it blocking?");
+
+        slow.SetResult("done");
+        Assert.Equal(["done", "done", "done"], await returned!.WaitAsync(Patience));
+    }
+
+    [Fact]
     public async Task OneItem()
     {
         var run = new Run(["a"], 3);

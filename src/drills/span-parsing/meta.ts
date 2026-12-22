@@ -8,7 +8,7 @@ export default {
   difficulty: 'stretch',
   prompt: [
     'A line holds entries separated by `;`, each written `key=value`. Return the sum of the values of every entry whose key is exactly `name`, without copying any of the text into new strings.',
-    'The line arrives as a `TextView`, a window onto the text. `length`, `codeAt(i)`, `indexOf(char, from?)`, `equals(text)` and `slice(start, end?)` (a narrower window) copy nothing. `toString()` makes a copy. The view is faked so that the tests can count copies.',
+    'The line arrives as a `TextView`, a window onto the text. `length`, `codeAt(i)`, `indexOf(char, from?)`, `equals(text)` and `slice(start, end?)` (a narrower window) copy nothing. `toString()` makes a copy, and is the only allowed way to get text out of the view: don\'t assemble strings from `codeAt`. The view is faked, and the tests can only count copies made by `toString()`.',
     'A key is one or more characters other than `;` and `=`. A value is an optional `-` followed by one or more digits. Empty entries (as in `a=1;;a=2;`) are skipped.',
     'Any other entry makes the whole line invalid, whether or not its key matches: throw an error.',
   ],

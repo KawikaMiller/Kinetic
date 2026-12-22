@@ -68,6 +68,9 @@ public class RecordSumTests
     [InlineData("a=1;b")]
     [InlineData("a=1;b=12z")]
     [InlineData("a=1,a=2")]
+    [InlineData("a=+1")]
+    [InlineData("a= 1")]
+    [InlineData("a=1 ")]
     public void InvalidEntries_Throw(string line) => Assert.Throws<FormatException>(() => RecordSum.SumFor(line, "a"));
 
     [Fact]

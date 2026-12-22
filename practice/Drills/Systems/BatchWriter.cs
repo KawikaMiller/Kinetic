@@ -11,7 +11,7 @@ public interface IBatchSink : IDisposable
 /// Collects lines and sends them to a sink in batches. The writer owns the sink: disposing the
 /// writer disposes the sink, so nothing is leaked and nothing is lost.
 ///
-/// - Add(line):  keeps the line; sends the waiting lines once there are batchSize of them.
+/// - Add(line):  keeps the line; sends the waiting lines whenever there are batchSize or more.
 /// - Flush():    sends whatever is waiting now (nothing if nothing is waiting).
 /// - Dispose():  sends what is waiting and disposes the sink.
 ///

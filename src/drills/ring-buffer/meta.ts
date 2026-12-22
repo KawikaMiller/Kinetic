@@ -19,7 +19,7 @@ export default {
   ],
   constraints: [
     'Storage is sized once, in the constructor, and never grows or shrinks.',
-    '`push`, `pop` and `peek` must each be O(1). The biggest test pushes a million items through a buffer of 100,000.',
+    '`push`, `pop` and `peek` must each be O(1). The biggest test pushes three million items through a buffer of a million.',
     'Items are never `undefined`.',
   ],
   think: ['The oldest item leaves, and that must cost the same however many items there are. What does that rule out?', 'With the same storage, how do you tell a full buffer from an empty one?'],

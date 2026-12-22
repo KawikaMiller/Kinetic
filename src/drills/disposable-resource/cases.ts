@@ -88,6 +88,7 @@ export default [
     sink.failSends(1);
     t.throws(() => writer.add('b'), 'the send failure should reach the caller');
     writer.add('c');
+    t.equal(sink.batches.flat(), ['a', 'b', 'c'], 'sent by the next add, before dispose');
     writer.dispose();
     t.equal(sink.batches.flat(), ['a', 'b', 'c']);
     t.equal(sink.closes(), 1, 'closes');

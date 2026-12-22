@@ -15,7 +15,8 @@ interface Lock {
 }
 
 /**
- * A counter several threads can use at once. The count lives in `cell`.
+ * A counter several threads can use at once. The count lives in `cell`, and anything else the
+ * threads share must go through `cell` or `lock` too, not a plain field.
  *
  * - increment(): add one.
  * - add(amount): add any integer (negative and zero included).

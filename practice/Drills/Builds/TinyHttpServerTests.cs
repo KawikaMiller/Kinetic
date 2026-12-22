@@ -10,11 +10,23 @@ public class TinyHttpServerTests
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
 
-    private static async Task<TinyHttpServer> Started()
+    /// <summary>Every call into the server from the test has a time limit, Dispose included.</summary>
+    private sealed class Running(TinyHttpServer server) : IDisposable
+    {
+        public int Port => GuardedRun.Run(() => server.Port);
+
+        public void Dispose() => GuardedRun.Run(() =>
+        {
+            server.Dispose();
+            return true;
+        });
+    }
+
+    private static async Task<Running> Started()
     {
         var server = new TinyHttpServer();
         await Task.Run(server.Start).WaitAsync(Patience);
-        return server;
+        return new Running(server);
     }
 
     private static byte[] Utf8(string text) => Encoding.UTF8.GetBytes(text);
@@ -108,14 +120,14 @@ public class TinyHttpServerTests
         return (int.Parse(lines[0].Split(' ')[1]), body);
     }
 
-    private static async Task<(int Status, byte[] Body)> Exchange(TinyHttpServer server, byte[] request, params int[] cuts)
+    private static async Task<(int Status, byte[] Body)> Exchange(Running server, byte[] request, params int[] cuts)
     {
         using var client = await Client.Connect(server.Port);
         await client.Send(request, cuts);
         return Parse(await client.ReadToEnd());
     }
 
-    private static async Task Expect(TinyHttpServer server, byte[] request, int status, string? body = null, params int[] cuts)
+    private static async Task Expect(Running server, byte[] request, int status, string? body = null, params int[] cuts)
     {
         var response = await Exchange(server, request, cuts);
         Assert.Equal(status, response.Status);

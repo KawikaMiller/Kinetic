@@ -7,7 +7,7 @@ interface Sink {
 /**
  * Collects lines and sends them to `sink` in batches of `batchSize`. Owns the sink.
  *
- * - add(line): keep it; send once `batchSize` lines are waiting.
+ * - add(line): keep it; send whenever `batchSize` or more lines are waiting.
  * - flush(): send what is waiting, if anything.
  * - dispose(): send what is waiting and close the sink. Closes it exactly once, even if the send
  *   fails. Calling it again does nothing.

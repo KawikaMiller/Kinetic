@@ -16,7 +16,7 @@ interface TextView {
  * The sum of the values of the entries in `line` whose key is exactly `name`.
  * Entries are `key=value`, separated by `;`; empty entries are skipped.
  * A value is an optional '-' then digits. Any other entry: throw.
- * Do not copy text out of the view.
+ * Do not copy text out of the view. The only allowed way to make a string from it is toString().
  */
 export function sumFor(line: TextView, name: string): number {
   throw new Error('Not implemented');

@@ -159,6 +159,8 @@ public class BatchWriterTests
         sink.FailSends(1);
         Assert.Throws<IOException>(() => writer.Add("b"));
         writer.Add("c");
+        // Sent by that Add, before any Dispose.
+        Assert.Equal(["a", "b", "c"], sink.Lines);
         writer.Dispose();
         Assert.Equal(["a", "b", "c"], sink.Lines);
         Assert.Equal(1, sink.Disposals);

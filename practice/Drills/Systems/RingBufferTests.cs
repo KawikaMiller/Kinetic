@@ -140,18 +140,18 @@ public class RingBufferTests
     }
 
     [Fact]
-    public void MillionPushes_StayFast()
+    public void ThreeMillionPushes_StayFast()
     {
-        var ring = new RingBuffer<int>(100_000);
+        var ring = new RingBuffer<int>(1_000_000);
         var clock = Stopwatch.StartNew();
-        for (var i = 0; i < 1_000_000; i++)
+        for (var i = 0; i < 3_000_000; i++)
         {
             ring.Push(i);
             if (i % 5 == 0) ring.TryPop(out _);
-            // Checked inside the loop, so a slow answer is stopped instead of running for minutes.
-            if (i % 1_000 == 0) Assert.True(clock.Elapsed < TimeSpan.FromSeconds(3), $"only {i} pushes done in 3 s");
+            // Checked often, so a slow answer is stopped soon instead of running for minutes.
+            if (i % 64 == 0) Assert.True(clock.Elapsed < TimeSpan.FromSeconds(3), $"only {i} pushes done in 3 s");
         }
-        Assert.Equal(100_000, ring.Count);
-        Assert.Equal(900_000, Peek(ring));
+        Assert.Equal(1_000_000, ring.Count);
+        Assert.Equal(2_000_000, Peek(ring));
     }
 }

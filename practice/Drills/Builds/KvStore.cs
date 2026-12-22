@@ -10,6 +10,7 @@ namespace Drills.Builds;
 /// - Count:                 number of keys.
 /// - Dispose():             releases the file.
 ///
+/// - Other programs must be able to read the file while the store has it open.
 /// - Once Set or Delete has returned, the change must survive a crash of the program or the
 ///   machine: it must be all the way on the disk, not only out of your process.
 ///   (A test can check the second half only, not the first.)

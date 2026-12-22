@@ -48,6 +48,7 @@ export function fakeConnection(incoming: Uint8Array, options: FakeConnectionOpti
   const out: Uint8Array[] = [];
   let next = 0;
   let closed = false;
+  let toldOfHangUp = false;
   const mustBeOpen = () => {
     if (closed) throw new Error('The connection is already closed.');
   };
@@ -55,7 +56,12 @@ export function fakeConnection(incoming: Uint8Array, options: FakeConnectionOpti
     async read() {
       mustBeOpen();
       if (next < pieces.length) return pieces[next++];
-      if (hangsUp) return null;
+      if (hangsUp) {
+        // Once is enough: a loop that skips the null would otherwise go round for ever.
+        if (toldOfHangUp) throw new Error('read() was called again after it returned null: the client has hung up and nothing more will arrive.');
+        toldOfHangUp = true;
+        return null;
+      }
       // A real socket would wait here for ever; failing says so at once.
       throw new Error('read() would wait for ever: everything the client is going to send has arrived, and it is waiting for your answer.');
     },

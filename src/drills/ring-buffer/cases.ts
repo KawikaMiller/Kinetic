@@ -93,16 +93,16 @@ export default [
     }
     t.equal(r.toArray(), model);
   }),
-  scenario('A million pushes through a buffer of 100,000', (subject, t) => {
-    const r = ring(subject, 100_000);
+  scenario('Three million pushes through a buffer of a million', (subject, t) => {
+    const r = ring(subject, 1_000_000);
     const deadline = performance.now() + SCALE_BUDGET_MS;
-    for (let i = 0; i < 1_000_000; i++) {
+    for (let i = 0; i < 3_000_000; i++) {
       r.push(i);
       if (i % 5 === 0) r.pop();
-      // Checked inside the loop, so a slow answer is stopped instead of running for minutes.
-      if (i % 1000 === 0) t.ok(performance.now() < deadline, `only ${i} pushes done after ${SCALE_BUDGET_MS} ms. Is each operation doing more work than it needs to?`);
+      // Checked often, so a slow answer is stopped soon instead of running for minutes.
+      if (i % 64 === 0) t.ok(performance.now() < deadline, `only ${i} pushes done after ${SCALE_BUDGET_MS} ms. Is each operation doing more work than it needs to?`);
     }
-    t.equal(r.size, 100_000, 'size');
-    t.equal(r.peek(), 900_000, 'oldest item');
+    t.equal(r.size, 1_000_000, 'size');
+    t.equal(r.peek(), 2_000_000, 'oldest item');
   }),
 ] satisfies Case[];

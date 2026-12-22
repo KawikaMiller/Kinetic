@@ -9,6 +9,12 @@ describe('fakeConnection', () => {
     expect([await c.read(), await c.read(), await c.read(), await c.read()]).toEqual([Uint8Array.from([1, 2]), Uint8Array.from([3]), Uint8Array.from([4, 5]), null]);
   });
 
+  it('fails a second read after the hang-up', async () => {
+    const c = fakeConnection(new Uint8Array(), { hangsUp: true });
+    expect(await c.read()).toBeNull();
+    await expect(c.read()).rejects.toThrow(/after it returned null/);
+  });
+
   it('fails a read that would wait for ever, and any use after close', async () => {
     const c = fakeConnection(bytes);
     await c.read();
