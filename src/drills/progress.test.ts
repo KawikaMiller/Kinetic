@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterRun } from './progress';
+import { EMPTY_WRITE_UP, afterRun, isWriteUps, writeUpStatus } from './progress';
 
 describe('afterRun', () => {
   it('starts a record on the first run', () => {
@@ -17,5 +17,22 @@ describe('afterRun', () => {
 
   it('does not count an empty run as solved', () => {
     expect(afterRun(undefined, 0, 0).solved).toBe(false);
+  });
+});
+
+describe('write-up records', () => {
+  it('is todo until something is in it, and done only when the learner says so', () => {
+    expect(writeUpStatus(undefined)).toBe('todo');
+    expect(writeUpStatus({ ...EMPTY_WRITE_UP, text: { a: '  ' } })).toBe('todo');
+    expect(writeUpStatus({ ...EMPTY_WRITE_UP, text: { a: 'x' } })).toBe('started');
+    expect(writeUpStatus({ ...EMPTY_WRITE_UP, timer: { endsAt: null, leftMs: 1 } })).toBe('started');
+    expect(writeUpStatus({ ...EMPTY_WRITE_UP, done: true })).toBe('done');
+  });
+
+  it('refuses stored data of the wrong shape', () => {
+    expect(isWriteUps({ a: EMPTY_WRITE_UP })).toBe(true);
+    for (const bad of [[], null, { a: {} }, { a: { ...EMPTY_WRITE_UP, text: { x: 1 } } }, { a: { ...EMPTY_WRITE_UP, picks: 'two-sum' } }, { a: { ...EMPTY_WRITE_UP, timer: { endsAt: 'soon', leftMs: 1 } } }]) {
+      expect(isWriteUps(bad), JSON.stringify(bad)).toBe(false);
+    }
   });
 });

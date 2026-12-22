@@ -2,11 +2,12 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom';
 import { InlineText } from '../components/InlineText';
 import { usePageHeading } from '../components/usePageHeading';
-import { findTopic } from '../core/curriculum';
 import { drillCode, useDrillProgress } from '../drills/progress';
-import { findDrill, loadStarter, neighbours, phaseOf } from '../drills/registry';
+import { findDrill, findWriteUp, loadStarter } from '../drills/registry';
 import { runInWorker, type RunHandle } from '../drills/runner/client';
+import { PracticeFoot, PracticeHead } from '../drills/ui/PracticeFrame';
 import { Results, type RunView } from '../drills/ui/Results';
+import { Worksheet } from '../drills/ui/Worksheet';
 import type { DrillMeta } from '../drills/types';
 import '../drills/ui/practice.css';
 
@@ -19,15 +20,13 @@ const HINT_NAMES = ['A nudge', 'The concept'] as const;
 export function DrillPage() {
   const { id = '' } = useParams();
   const meta = findDrill(id);
-  // key: a fresh editor, results and hints for every drill
-  return meta ? <DrillView key={id} meta={meta} /> : <NotFound />;
+  const writeUp = findWriteUp(id);
+  // key: a fresh editor, results and hints (or worksheet) for every page
+  if (meta) return <DrillView key={id} meta={meta} />;
+  return writeUp ? <Worksheet key={id} meta={writeUp} /> : <NotFound />;
 }
 
 function DrillView({ meta }: { meta: DrillMeta }) {
-  const heading = usePageHeading(meta.title);
-  const lesson = findTopic(meta.lessonId);
-  const phase = phaseOf(meta.id);
-  const { prev, next } = neighbours(meta.id);
   const { records, recordRun } = useDrillProgress();
   const record = records[meta.id];
 
@@ -90,30 +89,7 @@ function DrillView({ meta }: { meta: DrillMeta }) {
 
   return (
     <div className="drill">
-      <nav className="crumbs">
-        <Link to="/practice">Practice</Link>
-        {phase && (
-          <>
-            <span>/</span>
-            <span>
-              Phase {phase.n} · {phase.name}
-            </span>
-          </>
-        )}
-      </nav>
-
-      <header className="drill-head">
-        <h1 ref={heading} tabIndex={-1}>
-          {meta.title}
-        </h1>
-        <span className={`drill-diff diff-${meta.difficulty}`}>{meta.difficulty}</span>
-        {record?.solved && <span className="done-badge">✓ Solved</span>}
-        {lesson && (
-          <p>
-            Watch first: <Link to={`/lesson/${lesson.id}`}>{lesson.title}</Link>
-          </p>
-        )}
-      </header>
+      <PracticeHead meta={meta} badge={record?.solved ? '✓ Solved' : null} />
 
       <div className="drill-grid">
         <section className="drill-brief" aria-label="Problem">
@@ -228,25 +204,7 @@ function DrillView({ meta }: { meta: DrillMeta }) {
         </section>
       </div>
 
-      <footer className="lesson-foot">
-        {prev ? (
-          <Link className="foot-link" to={`/practice/${prev.id}`}>
-            ← {prev.title}
-          </Link>
-        ) : (
-          <span />
-        )}
-        <Link className="foot-link" to="/practice">
-          All drills
-        </Link>
-        {next ? (
-          <Link className="foot-link" to={`/practice/${next.id}`}>
-            {next.title} →
-          </Link>
-        ) : (
-          <span />
-        )}
-      </footer>
+      <PracticeFoot id={meta.id} />
     </div>
   );
 }

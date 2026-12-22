@@ -28,6 +28,9 @@ npm run drill -- two-sum --watch     # TypeScript, same tests, file in practice/
 cd practice && dotnet test --filter Phase=1   # the C# twins, in practice/Drills/ (unstarted drills fail by design)
 ```
 
+Some items are write-ups instead (design exercises, timed sets, interview stories): a worksheet at the same address,
+saved in the browser, that you mark done yourself. Those are one `writeup.ts` each.
+
 Drills live in `src/drills/<id>/` (`meta.ts`, `cases.ts`, `starter.ts`); the order is `src/drills/roadmap.ts`.
 See `practice/CLAUDE.md` for the coaching rules and how to add one.
 

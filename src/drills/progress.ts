@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { createPersistedStore, usePersistedStore, type ShapeGuard } from '../core/storage';
+import type { Countdown } from './countdown.ts';
 
 /** What the learner has achieved on one drill. Their code lives in a separate store. */
 export interface DrillRecord {
@@ -48,6 +49,62 @@ export function useDrillProgress() {
     recordStore.set(rest);
   }, []);
   return { records, recordRun, resetRecord };
+}
+
+/** Everything the learner has put into one write-up worksheet. */
+export interface WriteUpRecord {
+  /** Set and cleared by the learner, never by the page. */
+  done: boolean;
+  /** Section id → what they wrote. */
+  text: Record<string, string>;
+  /** The self-check questions they ticked, by their text (so reordering them loses nothing). */
+  checks: string[];
+  /** Ids of the drills picked for a timed set. */
+  picks: string[];
+  timer: Countdown | null;
+}
+
+export const EMPTY_WRITE_UP: WriteUpRecord = { done: false, text: {}, checks: [], picks: [], timer: null };
+
+const isStrings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+
+const isCountdown = (v: unknown) => {
+  if (typeof v !== 'object' || v === null) return false;
+  const c = v as Record<string, unknown>;
+  return (c.endsAt === null || Number.isFinite(c.endsAt)) && Number.isFinite(c.leftMs);
+};
+
+const isWriteUp = (v: unknown): v is WriteUpRecord => {
+  if (typeof v !== 'object' || v === null) return false;
+  const r = v as Record<string, unknown>;
+  return typeof r.done === 'boolean' && isCodeMap(r.text) && isStrings(r.checks) && isStrings(r.picks) && (r.timer === null || isCountdown(r.timer));
+};
+
+export const isWriteUps: ShapeGuard<Record<string, WriteUpRecord>> = (v): v is Record<string, WriteUpRecord> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(isWriteUp);
+
+const writeUpStore = createPersistedStore<Record<string, WriteUpRecord>>('write-ups', {}, isWriteUps);
+
+/** Where a write-up stands: done when the learner says so, started as soon as they have put anything in it. */
+export function writeUpStatus(record: WriteUpRecord | undefined): 'done' | 'started' | 'todo' {
+  if (!record) return 'todo';
+  if (record.done) return 'done';
+  const touched = Object.values(record.text).some((t) => t.trim() !== '') || record.checks.length > 0 || record.picks.length > 0 || record.timer !== null;
+  return touched ? 'started' : 'todo';
+}
+
+export function useWriteUps() {
+  const writeUps = usePersistedStore(writeUpStore);
+  const update = useCallback((id: string, change: (current: WriteUpRecord) => Partial<WriteUpRecord>) => {
+    const all = writeUpStore.get();
+    const current = all[id] ?? EMPTY_WRITE_UP;
+    writeUpStore.set({ ...all, [id]: { ...current, ...change(current) } });
+  }, []);
+  const clear = useCallback((id: string) => {
+    const { [id]: _removed, ...rest } = writeUpStore.get();
+    writeUpStore.set(rest);
+  }, []);
+  return { writeUps, update, clear };
 }
 
 /** The learner's saved code for each drill (what they typed in the browser editor). */
