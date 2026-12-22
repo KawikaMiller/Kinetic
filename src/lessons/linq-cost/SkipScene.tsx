@@ -61,7 +61,7 @@ export function SkipScene({ picker }: { picker: ReactNode }) {
         <Hint block>
           <code>Ten</code> is <code>x =&gt; x * 10</code> and <code>Key</code> is the same function used as a sort key. These shortcuts are implementation details of .NET 10, not promises: don&apos;t put side effects in a LINQ lambda and count on how often it runs.
         </Hint>
-        <Provenance kind="real">logged on .NET 10.0.15, default LINQ. Size-optimised LINQ (UseSizeOptimizedLinq, e.g. Native AOT, Android, iOS) and other versions differ</Provenance>
+        <Provenance kind="real">logged on .NET 10.0.15, default LINQ. Size-optimised LINQ (UseSizeOptimizedLinq, e.g. Native AOT, Android, iOS, Blazor WebAssembly) and other versions differ</Provenance>
       </div>
     </StageFrame>
   );

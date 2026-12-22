@@ -46,7 +46,7 @@ export function BytesScene({ picker }: { picker: ReactNode }) {
         <Hint block>
           <code>Where</code> and <code>Select</code> allocate a few small objects however long the list is. <code>ToList()</code> and <code>OrderBy</code> pay for a copy. The hand-written loop without a starting capacity also pays for the arrays it outgrows.
         </Hint>
-        <Provenance kind="real">GC.GetAllocatedBytesForCurrentThread, .NET 10.0.15 x64 Release, default LINQ. Size-optimised LINQ (UseSizeOptimizedLinq, e.g. Native AOT, Android, iOS) and other versions differ</Provenance>
+        <Provenance kind="real">GC.GetAllocatedBytesForCurrentThread, .NET 10.0.15 x64 Release, default LINQ. Size-optimised LINQ (UseSizeOptimizedLinq, e.g. Native AOT, Android, iOS, Blazor WebAssembly) and other versions differ</Provenance>
       </div>
     </StageFrame>
   );
