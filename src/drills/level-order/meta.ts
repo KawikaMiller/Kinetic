@@ -19,7 +19,7 @@ export default {
   constraints: [
     'Values may repeat and may be negative.',
     'The tree may be a single chain 5,000 nodes long. The biggest evenly filled test has 32,767 nodes.',
-    'Aim for O(n) time. Do not change the tree.',
+    'Aim for O(n) time; the tests don\'t time this closely, so work out your cost yourself. Do not change the tree.',
   ],
   think: [
     'In what order do you need to meet the nodes, and how will you know where one level ends and the next begins?',

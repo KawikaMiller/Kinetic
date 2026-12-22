@@ -1,6 +1,6 @@
-namespace Drills.Algorithms;
+namespace Drills;
 
-/// <summary>Builds the trees the tree drills' tests use.</summary>
+/// <summary>Test plumbing: builds the trees the tree drills' tests use. Not part of any drill.</summary>
 public static class BinaryTreeFixtures
 {
     /// <summary>Level by level, left to right, null for a missing child: [3, 9, 20, null, null, 15, 7].</summary>

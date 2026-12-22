@@ -14,7 +14,8 @@ namespace Drills.Algorithms;
 /// - []  (root is null)             -> true
 ///
 /// Constraints: values are any int, including int.MinValue and int.MaxValue; the tree may be a single
-/// chain 5,000 long, and up to 200,000 nodes. Aim for O(n). Don't change the tree.
+/// chain 5,000 long, and up to 200,000 nodes. Don't change the tree.
+/// Aim for O(n); the tests don't time this closely, so work out your cost yourself.
 ///
 /// Before coding, answer in chat: draw a tree where every parent/child pair looks fine but the tree is
 /// invalid. What did the pairs miss? What are the time and extra memory costs of your plan?

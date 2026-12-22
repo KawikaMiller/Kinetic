@@ -14,7 +14,8 @@ namespace Drills.Algorithms;
 /// - []  (root is null)            -> []
 ///
 /// Constraints: values may repeat and may be negative; the tree may be a single chain 5,000 long.
-/// Aim for O(n). Don't change the tree.
+/// Don't change the tree.
+/// Aim for O(n); the tests don't time this closely, so work out your cost yourself.
 ///
 /// Before coding, answer in chat: in what order do you need to meet the nodes, and how will you know
 /// where one level ends? What are the time and extra memory costs of your plan?

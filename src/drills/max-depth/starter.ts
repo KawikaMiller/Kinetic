@@ -7,7 +7,8 @@ export interface TreeNode {
 /**
  * Maximum Depth of a Tree. Return the number of nodes on the longest path from `root` down to a
  * leaf. An empty tree has depth 0. Don't change the tree.
- * Must take O(n) time and cope with a chain 5,000 nodes long.
+ * Must cope with a chain 5,000 nodes long.
+ * Aim for O(n); the tests don't time this closely, so work out your cost yourself.
  */
 export function maxDepth(root: TreeNode | null): number {
   throw new Error('Not implemented');

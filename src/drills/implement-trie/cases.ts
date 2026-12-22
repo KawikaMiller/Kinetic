@@ -7,8 +7,8 @@ interface WordStore {
   startsWith(prefix: string): boolean;
 }
 
-const WORDS = 50_000;
-const MISSES = 40_000;
+const WORDS = 100_000;
+const MISSES = 80_000;
 
 const store = (subject: unknown, ...words: string[]) => {
   const trie = construct<WordStore>(subject);
@@ -128,14 +128,19 @@ export default [
     t.equal(trie.startsWith(long.slice(0, -1)), true, 'all but its last character');
     t.equal(trie.search(long.slice(0, -1)), false, 'all but its last character is not a word');
   }),
-  scenario('50,000 words and 90,000 questions stay fast', (subject, t) => {
+  scenario('100,000 words and 180,000 questions stay fast', (subject, t) => {
     const words = Array.from({ length: WORDS }, (_, i) => wordFor(i));
     let found = 0;
     let wrong = 0;
+    const started = performance.now();
     withinBudget(SCALE_BUDGET_MS, () => {
       const trie = store(subject, ...words);
       for (const word of words) if (trie.search(word)) found++;
-      for (let i = 0; i < MISSES; i++) if (trie.startsWith(`${wordFor(i)}!`)) wrong++;
+      for (let i = 0; i < MISSES; i++) {
+        if (trie.startsWith(`${wordFor(i)}!`)) wrong++;
+        // Give up early, with a message, instead of running on for a long time.
+        if (i % 1_000 === 0) t.ok(performance.now() - started < SCALE_BUDGET_MS, 'the questions are taking too long');
+      }
     });
     t.equal(found, WORDS, 'stored words found');
     t.equal(wrong, 0, 'beginnings reported that no word has');

@@ -5,8 +5,8 @@ namespace Drills.Builds;
 [Trait("Phase", "4")]
 public class TrieTests
 {
-    private const int Words = 50_000;
-    private const int Misses = 40_000;
+    private const int Words = 100_000;
+    private const int Misses = 80_000;
 
     private static Trie Store(params string[] words)
     {
@@ -183,7 +183,13 @@ public class TrieTests
         var clock = Stopwatch.StartNew();
         var trie = Store(words);
         var found = words.Count(trie.Search);
-        var wrong = Enumerable.Range(0, Misses).Count(i => trie.StartsWith(WordFor(i) + "!"));
+        var wrong = 0;
+        for (var i = 0; i < Misses; i++)
+        {
+            if (trie.StartsWith(WordFor(i) + "!")) wrong++;
+            // give up early, with a message, instead of running on for a long time
+            if (i % 1_000 == 0) Assert.True(clock.ElapsedMilliseconds < 3000, "the questions are taking too long");
+        }
         Assert.True(clock.ElapsedMilliseconds < 3000, $"took {clock.ElapsedMilliseconds} ms");
         Assert.Equal(Words, found);
         Assert.Equal(0, wrong);

@@ -6,6 +6,7 @@ namespace Drills.Builds;
 public class MinHeapTests
 {
     private const int Large = 200_000;
+    private const int Huge = 1_000_000;
 
     private static MinHeap Holding(params int[] values)
     {
@@ -151,23 +152,39 @@ public class MinHeapTests
         }
     }
 
-    private static void CheckLarge(Func<int, int> valueAt)
+    private static void CheckLarge(int count, Func<int, int> valueAt)
     {
         var heap = new MinHeap();
+        var wrong = 0;
         var clock = Stopwatch.StartNew();
-        for (var i = 0; i < Large; i++) heap.Push(valueAt(i));
-        for (var i = 0; i < Large; i++) Assert.Equal(i, heap.Pop());
+        // checked now and then, so work that is far too slow ends with a message instead of running on
+        void InTime(int i)
+        {
+            if (i % 1_000 == 0) Assert.True(clock.ElapsedMilliseconds < 3000, "still going after 3000 ms");
+        }
+        for (var i = 0; i < count; i++)
+        {
+            heap.Push(valueAt(i));
+            InTime(i);
+        }
+        for (var i = 0; i < count; i++)
+        {
+            if (heap.Pop() != i) wrong++;
+            InTime(i);
+        }
         Assert.True(clock.ElapsedMilliseconds < 3000, $"took {clock.ElapsedMilliseconds} ms");
+        Assert.Equal(0, wrong);
         Assert.Equal(0, heap.Count);
     }
 
-    // 7919 shares no factor with 200,000, so this is every number from 0 to 199,999 once, out of order.
+    // 7919 shares no factor with 1,000,000, so this is every number from 0 to 999,999 once, out of order.
+    // The product needs a long: it passes int.MaxValue.
     [Fact]
-    public void LargeShuffled_IsFast() => CheckLarge(i => i * 7919 % Large);
+    public void HugeShuffled_IsFast() => CheckLarge(Huge, i => (int)(i * 7919L % Huge));
 
     [Fact]
-    public void LargeRising_IsFast() => CheckLarge(i => i);
+    public void LargeRising_IsFast() => CheckLarge(Large, i => i);
 
     [Fact]
-    public void LargeFalling_IsFast() => CheckLarge(i => Large - 1 - i);
+    public void LargeFalling_IsFast() => CheckLarge(Large, i => Large - 1 - i);
 }

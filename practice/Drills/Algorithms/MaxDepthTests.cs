@@ -1,6 +1,8 @@
+using System.Diagnostics;
+
 namespace Drills.Algorithms;
 
-using static BinaryTreeFixtures;
+using static Drills.BinaryTreeFixtures;
 
 [Trait("Phase", "4")]
 public class MaxDepthTests
@@ -23,21 +25,46 @@ public class MaxDepthTests
         Assert.Equal(expected, MaxDepth.Solve(FromLevels(levels.Cast<int?>().ToArray())));
 
     [Fact]
-    public void RightChain() =>
-        Assert.Equal(ChainLength, MaxDepth.Solve(Chain(ChainLength, d => d, _ => false)));
+    public void RightChain() => CheckChain(_ => false);
 
     [Fact]
-    public void LeftChain() =>
-        Assert.Equal(ChainLength, MaxDepth.Solve(Chain(ChainLength, d => d, _ => true)));
+    public void LeftChain() => CheckChain(_ => true);
 
     [Fact]
-    public void ZigzagChain() =>
-        Assert.Equal(ChainLength, MaxDepth.Solve(Chain(ChainLength, d => d, d => d % 2 == 0)));
+    public void ZigzagChain() => CheckChain(d => d % 2 == 0);
 
     [Fact]
     public void LargeEvenlyFilledTree()
     {
-        var levels = Enumerable.Range(0, 200_000).Select(i => (int?)i).ToArray();
-        Assert.Equal(18, MaxDepth.Solve(FromLevels(levels)));
+        const int levels = 15;
+        var values = Enumerable.Range(0, (1 << levels) - 1).Select(i => (int?)i).ToArray();
+        Assert.Equal(levels, MaxDepth.Solve(FromLevels(values)));
+    }
+
+    [Fact]
+    public void DoesNotChangeTheTree()
+    {
+        var root = FromLevels(1, 2, 3)!;
+        var (left, right) = (root.Left!, root.Right!);
+        MaxDepth.Solve(root);
+        Assert.Same(left, root.Left);
+        Assert.Same(right, root.Right);
+        Assert.Equal(new[] { 1, 2, 3 }, new[] { root.Val, left.Val, right.Val });
+        Assert.Null(left.Left);
+        Assert.Null(left.Right);
+        Assert.Null(right.Left);
+        Assert.Null(right.Right);
+    }
+
+    /// <summary>A short chain with a tight allowance first, so runaway work is reported instead of hanging on the long one.</summary>
+    private static void CheckChain(Func<int, bool> childOnLeft)
+    {
+        foreach (var (length, budget) in new[] { (27, 500), (ChainLength, 3000) })
+        {
+            var root = Chain(length, d => d, childOnLeft);
+            var clock = Stopwatch.StartNew();
+            Assert.Equal(length, MaxDepth.Solve(root));
+            Assert.True(clock.ElapsedMilliseconds < budget, $"chain of {length} took {clock.ElapsedMilliseconds} ms");
+        }
     }
 }

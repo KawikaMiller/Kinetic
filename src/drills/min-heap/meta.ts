@@ -18,7 +18,7 @@ export default {
   ],
   constraints: [
     'Write the structure yourself: no library that keeps things ordered for you.',
-    '`push` and `pop` must be O(log n), `peek` and `size` O(1). The biggest tests push and pop 200,000 numbers.',
+    '`push` and `pop` must be O(log n), `peek` and `size` O(1). The biggest test pushes and pops 1,000,000 numbers.',
     'Numbers may be negative and may repeat.',
   ],
   think: [

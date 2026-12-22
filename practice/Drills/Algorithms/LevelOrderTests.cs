@@ -1,6 +1,6 @@
 namespace Drills.Algorithms;
 
-using static BinaryTreeFixtures;
+using static Drills.BinaryTreeFixtures;
 
 [Trait("Phase", "4")]
 public class LevelOrderTests

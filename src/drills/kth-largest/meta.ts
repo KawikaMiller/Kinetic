@@ -19,7 +19,7 @@ export default {
   constraints: [
     'Do not modify `nums`.',
     'Values are 32-bit integers, negatives and the extremes included.',
-    'The biggest tests have 200,000 numbers with `k` in the middle, some already in order. Work that grows with length × `k` is too slow.',
+    'The biggest test has 1,000,000 numbers with `k` in the middle, and some large ones are already in order. Work that grows with length × `k` is too slow.',
   ],
   think: [
     'What is the simplest correct approach, and what does it cost? Which of the work it does does the question not ask for?',

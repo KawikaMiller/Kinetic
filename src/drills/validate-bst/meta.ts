@@ -19,7 +19,7 @@ export default {
   constraints: [
     'Values are 32-bit integers, and may be the smallest or largest one: -2147483648 and 2147483647.',
     'The tree may be a single chain 5,000 nodes long. The biggest test has 200,000 nodes.',
-    'Aim for O(n) time. Do not change the tree.',
+    'Aim for O(n) time; the tests don\'t time this closely, so work out your cost yourself. Do not change the tree.',
   ],
   think: [
     'Draw a tree where every parent and child pair looks fine but the tree is still invalid. What did the pairs miss?',

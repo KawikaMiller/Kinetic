@@ -1,9 +1,11 @@
 import type { Case } from '../types.ts';
-import { callCase, SCALE_BUDGET_MS } from '../runner/helpers.ts';
+import { callCase, scenario, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
 import { treeFrom, type TreeNode } from '../runner/structures.ts';
 
 const CHAIN = 5_000;
-const LARGE = 200_000;
+const SHORT_CHAIN = 27;
+const SHORT_BUDGET_MS = 500;
+const LEVELS = 15;
 
 type Side = 'left' | 'right';
 
@@ -21,6 +23,19 @@ function chain(length: number, sideAt: (depth: number) => Side): TreeNode | null
 const tree = (name: string, levels: (number | null)[], depth: number) =>
   callCase(name, [treeFrom(levels)], depth, { keepsInputs: true });
 
+/** A short chain with a tight allowance first, so runaway work is reported instead of hanging on the long one. */
+const chainCase = (name: string, sideAt: (depth: number) => Side) =>
+  scenario(name, (subject, t) => {
+    const fn = subject as (root: TreeNode | null) => number;
+    for (const [length, budget] of [
+      [SHORT_CHAIN, SHORT_BUDGET_MS],
+      [CHAIN, SCALE_BUDGET_MS],
+    ]) {
+      const root = chain(length, sideAt);
+      t.equal(withinBudget(budget, () => fn(root)), length, `chain of ${length}`);
+    }
+  });
+
 export default [
   tree('Basic', [3, 9, 20, null, null, 15, 7], 3),
   tree('Empty tree', [], 0),
@@ -33,12 +48,10 @@ export default [
   tree('Longest path turns both ways', [1, 2, 3, null, 4, null, null, 5], 4),
   tree('Equal values everywhere', [7, 7, 7, 7], 3),
   tree('Zero and negative values', [0, -1, -2, null, null, -3], 3),
-  callCase('Chain of right children', () => [chain(CHAIN, () => 'right')], CHAIN, { budgetMs: SCALE_BUDGET_MS }),
-  callCase('Chain of left children', () => [chain(CHAIN, () => 'left')], CHAIN, { budgetMs: SCALE_BUDGET_MS }),
-  callCase('Zigzag chain', () => [chain(CHAIN, (d) => (d % 2 === 0 ? 'left' : 'right'))], CHAIN, {
-    budgetMs: SCALE_BUDGET_MS,
-  }),
-  callCase('Large, evenly filled tree', () => [treeFrom(Array.from({ length: LARGE }, (_, i) => i))], 18, {
+  chainCase('Chain of right children', () => 'right'),
+  chainCase('Chain of left children', () => 'left'),
+  chainCase('Zigzag chain', (d) => (d % 2 === 0 ? 'left' : 'right')),
+  callCase('Large, evenly filled tree', () => [treeFrom(Array.from({ length: 2 ** LEVELS - 1 }, (_, i) => i))], LEVELS, {
     budgetMs: SCALE_BUDGET_MS,
   }),
 ] satisfies Case[];

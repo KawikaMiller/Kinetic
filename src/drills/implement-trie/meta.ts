@@ -20,7 +20,7 @@ export default {
   constraints: [
     'Words may contain any characters, and upper and lower case differ.',
     'Inserting a word twice is harmless.',
-    'The time for one operation may grow with the length of its string, but not with the number of words stored. The biggest test stores 50,000 words and then asks 90,000 questions.',
+    'The time for one operation may grow with the length of its string, but not with the number of words stored. The biggest test stores 100,000 words and then asks 180,000 questions.',
   ],
   think: [
     'How would you answer `startsWith` if the words were just kept in a list? What would that cost?',

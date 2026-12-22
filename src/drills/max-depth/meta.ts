@@ -18,7 +18,8 @@ export default {
   ],
   constraints: [
     'The tree may be badly lopsided: one test is a single chain 5,000 nodes long.',
-    'The biggest test has 200,000 nodes. It should take O(n) time.',
+    "The biggest evenly filled test has 32,767 nodes.",
+    "Aim for O(n) time; the tests don't time this closely, so work out your cost yourself.",
     'Do not change the tree.',
   ],
   think: [

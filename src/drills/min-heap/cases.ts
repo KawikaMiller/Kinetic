@@ -9,6 +9,7 @@ interface Heap {
 }
 
 const LARGE = 200_000;
+const HUGE = 1_000_000;
 
 const heap = (subject: unknown, ...values: number[]) => {
   const h = construct<Heap>(subject);
@@ -44,13 +45,24 @@ const comesBackInOrder = (name: string, values: number[]) =>
     t.equal(drain(heap(subject, ...values), t), ascending(values));
   });
 
-const large = (name: string, valueAt: (i: number) => number) =>
+const large = (name: string, count: number, valueAt: (i: number) => number) =>
   scenario(name, (subject, t) => {
     const h = heap(subject);
     let wrong = 0;
+    const started = performance.now();
+    // Checked now and then, so work that is far too slow ends with a message instead of running on.
+    const inTime = (i: number) => {
+      if (i % 1_000 === 0) t.ok(performance.now() - started < SCALE_BUDGET_MS, `still going after ${SCALE_BUDGET_MS} ms`);
+    };
     withinBudget(SCALE_BUDGET_MS, () => {
-      for (let i = 0; i < LARGE; i++) h.push(valueAt(i));
-      for (let i = 0; i < LARGE; i++) if (h.pop() !== i) wrong++;
+      for (let i = 0; i < count; i++) {
+        h.push(valueAt(i));
+        inTime(i);
+      }
+      for (let i = 0; i < count; i++) {
+        if (h.pop() !== i) wrong++;
+        inTime(i);
+      }
     });
     t.equal(wrong, 0, 'numbers popped out of order');
     t.equal(h.size, 0, 'size');
@@ -143,8 +155,8 @@ export default [
       }
     }
   }),
-  // 7919 shares no factor with 200,000, so this is every number from 0 to 199,999 once, out of order.
-  large('200,000 shuffled numbers stay fast', (i) => (i * 7919) % LARGE),
-  large('200,000 rising numbers stay fast', (i) => i),
-  large('200,000 falling numbers stay fast', (i) => LARGE - 1 - i),
+  // 7919 shares no factor with 1,000,000, so this is every number from 0 to 999,999 once, out of order.
+  large('1,000,000 shuffled numbers stay fast', HUGE, (i) => (i * 7919) % HUGE),
+  large('200,000 rising numbers stay fast', LARGE, (i) => i),
+  large('200,000 falling numbers stay fast', LARGE, (i) => LARGE - 1 - i),
 ] satisfies Case[];
