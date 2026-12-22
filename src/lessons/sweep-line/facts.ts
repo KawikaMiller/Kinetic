@@ -1,4 +1,5 @@
-import { assignRooms, mergeIntervals, selectActivities, sweepOverlap } from './intervals';
+import { span, mergeIntervals } from '../../core/intervals';
+import { assignRooms, selectActivities, sweepOverlap } from './intervals';
 import { INTERVAL_PRESETS, OPENING, SEG_OPEN, SEG_PRESETS } from './presets';
 import { scaleNote } from './scale';
 import { bruteCrossings, sweepCrossings } from './segments';
@@ -14,7 +15,6 @@ const big = scaleNote();
 const touching = mergeIntervals(INTERVAL_PRESETS.find((p) => p.id === 'touching')!.intervals);
 const touchSet = SEG_PRESETS.find((p) => p.id === 'touching')!.set;
 const touchSeg = sweepCrossings(touchSet.hs, touchSet.vs);
-const span = (x: { start: number; end: number }) => `[${x.start}, ${x.end})`;
 
 /** Every number the try-this lines and key ideas quote, computed from the same models the scenes use. */
 export const FACTS = {

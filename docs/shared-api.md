@@ -133,6 +133,7 @@
 `integer(23414)        // '23,414' — an exact whole count with separators (sig() rounds to 3 figures)
 `pad2(7), clock(605)   // '07', '10:05'
 `joinList(['a', 'b', 'c'])  // 'a, b and c' ('a and b' for two, the item alone for one): the list-in-a-caption sentence
+`fixedHalfUp(19702 / 40000, 4) // '0.4926' — toFixed with ties rounded away from zero, despite float noise
 `dollars(12.5)         // '$12.50' — a dollar amount to the cent (autoscaling, graceful-degradation, object-storage, serverless-cold-starts)
 `latency(50_000)       // '50 µs' — a time in ns, in ns / µs / ms / s (memory-hierarchy)
 `humanDuration(50_000) // '14 hours' — seconds in s / min / hours / days / years; singular at exactly 1 ('1 day')
@@ -421,7 +422,13 @@
 ````ts
 `const store = createPersistedStore('overview-open', {}, isBooleanRecord); // key, fallback, shape guard
 `usePersistedStore(store)                                                   // value; re-renders on set
+`store.update((current) => ({ ...current, [id]: true }))                    // change part of a value: re-reads first
+`useSaveFailed(store)                                                       // true while the value is not saved
+`createPersistedStore(key, {}, guard, { repair: repairEntries(fix) })       // keep the good entries of a bad map
 ````
+`Stores follow writes made in other tabs. A stored value that could not be fully read is copied to
+``kinetic:<key>:backup` before it is first overwritten. Where the learner typed something, use `update`
+`and show a "not saved" message when `useSaveFailed` is true.
 `The shape guard is required: a stored value that fails it (hand-edited, older schema, `null`)
 `reads as the fallback instead of crashing a component. Guards provided: `isStringArray`,
 ``isBooleanRecord`; `parseStored` is the pure, tested core.
@@ -865,7 +872,8 @@
 `<TextArea label="Test text" value={text} onChange={setText} rows={6} />      // mono by default
 `<TextArea label="Notes" value={v} onChange={setV} mono={false} spellCheck />
 ````
-`The same look and focus ring as `TextField` (same `.text-field` wrapper). Enter inserts a newline.
+``maxLength` and `ariaDescribedBy` pass through to the textarea (show a notice when the limit is reached).
+The same look and focus ring as `TextField` (same `.text-field` wrapper). Enter inserts a newline.
 `Spellcheck is off by default, since this is usually code or data. Highlighting matches inside the
 `text (regex-basics) is lesson-local until a second lesson needs it.
 `
@@ -2500,3 +2508,17 @@ and `dist/**`, so a lint in one checkout never reads another agent's half-edited
 `
 `Motion-lib infinite loops no longer cause flakes: `Pulse` holds still under the reduced motion
 `that `smoke --frames` turns on.
+
+## Intervals: `core/intervals`, `core/intervalInput`, `components/intervals` — sweep-line, interval-basics
+
+```ts
+// core/intervals: Interval { start, end } (half-open), byStart, span(x) → '[9, 10.5)', sameList, INTERVAL_NAMES, mergeIntervals(list)
+// core/intervalInput: TIME_MAX (24), MAX_INTERVALS (10), SNAP (0.5), IntervalPreset, intervalList([9, 10], …),
+//                     formatIntervals, parseIntervals (refusals sentenced), snapTime, dragInterval
+const state = useIntervals(initial);                 // components/intervals/useIntervals: list, typed text, drag, add, remove
+<IntervalControls state={state} presets={PRESETS} hint="…" />   // typed list, preset chips, status line
+<IntervalTimeline intervals={state.intervals} tone={(i) => 'info'} onDrag={state.drag} ariaLabel="…" />
+```
+
+`IntervalTimeline` also takes `lanes`/`laneCount`, a sweep line (`now`) and an output row (`extra`, `extraTone`: a tone, or `(i) => tone`). It is
+680px wide and scrolls sideways on a phone; `fit` narrows it to the space available so the whole axis stays visible.

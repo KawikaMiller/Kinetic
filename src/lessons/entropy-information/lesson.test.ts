@@ -3,7 +3,7 @@ import lesson from './index';
 import { ALPHABET_BOUNDS, BELIEF_PRESETS, COIN_PRESETS, COIN_STEP, GENERATORS, LENGTH_BOUNDS, TEXT_PRESETS, TRUE_DIST, blockBitsPerFlip, generatedBits, setBelief } from './model';
 import { entropy, textEntropy } from '../../core/entropy';
 import { ITEMS, ITEM_ENTROPY, OPTIMAL_QUESTIONS, evenByCount, expectedQuestions, hintSplit, openSets, optimalTree, rootNode, type QNode } from './questions';
-import { beliefCaption, coinCaption, generatedCaption, questionsCaption, questionsVerdict, sampleCaption, textCaption } from './text';
+import { beliefCaption, coinCaption, generatedCaption, questionsCaption, questionsVerdict, sampleCaption, textCaption, bits4 } from './text';
 
 const NO_JUNK = /NaN|undefined|null|Infinity/;
 
@@ -12,7 +12,7 @@ describe('try-this entries, from the default state, as written', () => {
     expect(COIN_PRESETS).toContain(0.1);
     const closedForm = -0.1 * Math.log2(0.1) - 0.9 * Math.log2(0.9);
     expect(closedForm.toFixed(4)).toBe('0.4690');
-    expect(blockBitsPerFlip(0.1, 4).toFixed(4)).toBe('0.4926');
+    expect(bits4(blockBitsPerFlip(0.1, 4))).toBe('0.4926'); // exactly 0.49255, a rounding tie
     expect(coinCaption(0.1)).toContain('0.4690');
     expect(coinCaption(0.1)).toContain('0.4926');
     expect(lesson.tryThis[0]).toContain('0.4690');
@@ -60,7 +60,7 @@ describe('every caption reads cleanly across its control space', () => {
       const text = coinCaption(p);
       expect(text).not.toMatch(NO_JUNK);
       expect(text).toContain(`p = ${p.toFixed(2)}`);
-      expect(text).toContain(blockBitsPerFlip(p, 4).toFixed(4));
+      expect(text).toContain(bits4(blockBitsPerFlip(p, 4)));
     }
     expect(coinCaption(0)).toContain('certain');
     expect(coinCaption(1)).toContain('entropy is 0 bits');

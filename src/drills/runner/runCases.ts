@@ -1,5 +1,5 @@
 import type { Case, CaseResult, RunEvent, RunSummary } from '../types.ts';
-import { AssertionFailure, assertKit, NOT_IMPLEMENTED } from './assert.ts';
+import { AssertionFailure, assertKit, isUnimplemented } from './assert.ts';
 import { createOutputCapture } from './console.ts';
 
 export interface RunOptions {
@@ -9,33 +9,53 @@ export interface RunOptions {
   capture?: ReturnType<typeof createOutputCapture>;
   /** Clock in ms. Injected so tests don't depend on real time. */
   now?: () => number;
+  /** How long one asynchronous case may take before it is reported as stuck. */
+  caseTimeoutMs?: number;
+}
+
+/** A promise that hasn't settled by now is waiting on something that will never happen. */
+export const CASE_TIMEOUT_MS = 2000;
+
+/** Waits for an asynchronous case, failing it if it never settles. */
+async function settleWithin(work: Promise<void>, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stuck = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new AssertionFailure(`still waiting after ${ms} ms. Is a promise never being resolved?`)), ms);
+  });
+  try {
+    await Promise.race([work, stuck]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function describeError(error: unknown): { message: string; unimplemented: boolean } {
   const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-  const unimplemented = error instanceof Error && error.message.startsWith(NOT_IMPLEMENTED);
-  return { message, unimplemented };
+  return { message, unimplemented: isUnimplemented(error) };
 }
 
 /**
  * Runs every case against `subject` (the learner's exported function or class) and reports
  * each as pass, fail (an assertion said no) or error (their code threw). Cases are independent:
- * one failing never stops the next. Pure and synchronous, so it runs the same in a Worker,
+ * one failing never stops the next. Free of DOM and Node APIs, so it runs the same in a Worker,
  * in Node and in a unit test.
  */
-export function runCases(subject: unknown, cases: readonly Case[], options: RunOptions = {}): { results: CaseResult[]; summary: RunSummary } {
-  const { onEvent, now = () => performance.now() } = options;
+export async function runCases(subject: unknown, cases: readonly Case[], options: RunOptions = {}): Promise<{ results: CaseResult[]; summary: RunSummary }> {
+  const { onEvent, now = () => performance.now(), caseTimeoutMs = CASE_TIMEOUT_MS } = options;
   const capture = options.capture ?? createOutputCapture();
   const results: CaseResult[] = [];
 
-  cases.forEach((c, index) => {
+  // One at a time: cases share the console capture, and a learner reads the results in order.
+  for (const [index, c] of cases.entries()) {
     onEvent?.({ type: 'start', index, name: c.name });
     const started = now();
     let verdict: CaseResult['verdict'] = 'pass';
     let message: string | undefined;
     let unimplemented = false;
     try {
-      c.run(subject, assertKit);
+      const work = c.run(subject, assertKit);
+      // Synchronous cases stay synchronous, so their timings don't include a trip round the event loop.
+      if (work) await settleWithin(work, caseTimeoutMs);
     } catch (error) {
       if (error instanceof AssertionFailure) {
         verdict = 'fail';
@@ -63,15 +83,16 @@ export function runCases(subject: unknown, cases: readonly Case[], options: RunO
     }
     results.push(result);
     onEvent?.({ type: 'case', result });
-  });
+  }
 
   onEvent?.({ type: 'done' });
   return { results, summary: summarize(results) };
 }
 
-export function summarize(results: readonly CaseResult[]): RunSummary {
+/** `total` is the drill's case count; pass it when `results` may stop short of it. */
+export function summarize(results: readonly CaseResult[], total = results.length): RunSummary {
   const passed = results.filter((r) => r.verdict === 'pass').length;
   const failed = results.filter((r) => r.verdict === 'fail').length;
   const errored = results.filter((r) => r.verdict === 'error').length;
-  return { total: results.length, passed, failed, errored, solved: results.length > 0 && passed === results.length };
+  return { total, passed, failed, errored, solved: total > 0 && passed === total };
 }

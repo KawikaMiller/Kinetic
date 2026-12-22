@@ -1,14 +1,15 @@
 /** Every number a caption or stat shows comes from the model through these, so tests can pin the sentences. */
+import { fixedHalfUp } from '../../core/format';
 import { ASCII_BITS, MAX_BLOCK, blockBitsPerFlip, crossEntropy, excessBits, generatedBits, possibilities } from './model';
 import { binaryEntropy, entropy, surprise, type TextEntropy } from '../../core/entropy';
 
 /** A whole number with thousands separators (7,776). */
 export const count = (n: number): string => n.toLocaleString('en-US');
-export const bits3 = (x: number): string => x.toFixed(3);
-export const bits4 = (x: number): string => x.toFixed(4);
-export const bits2 = (x: number): string => x.toFixed(2);
+export const bits3 = (x: number): string => fixedHalfUp(x, 3);
+export const bits4 = (x: number): string => fixedHalfUp(x, 4);
+export const bits2 = (x: number): string => fixedHalfUp(x, 2);
 /** A bit count that may be unbounded (an impossible outcome, a zero belief). */
-export const bitsOrUnbounded = (x: number, dp = 3): string => (Number.isFinite(x) ? x.toFixed(dp) : 'unbounded');
+export const bitsOrUnbounded = (x: number, dp = 3): string => (Number.isFinite(x) ? fixedHalfUp(x, dp) : 'unbounded');
 
 /** A character made visible: a space or line break would otherwise vanish from a table. */
 export const showChar = (c: string): string => (c === ' ' ? '␣' : c === '\n' ? '↵' : c === '\t' ? '⇥' : c);

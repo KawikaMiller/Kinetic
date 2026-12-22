@@ -1,4 +1,4 @@
-/* Practice roadmap, drill page and the lesson page's practice card. Class names are prefixed
+/* Practice roadmap, drill page, write-up worksheet and the lesson page's practice card. Class names are prefixed
    drill- / practice- because lesson CSS is global. Colours are tokens only. */
 
 .practice, .drill {
@@ -127,9 +127,73 @@ a.practice-title:hover { text-decoration: underline; }
 .drill-vscode summary { cursor: pointer; font-weight: 600; }
 .drill-vscode p { margin: 10px 0 0; overflow-wrap: anywhere; }
 
+/* ─── Write-up worksheet ───────────────────────────────────────────── */
+/* The task and timer stay in view while writing, when the window is tall enough to hold them. */
+@media (min-width: 901px) and (min-height: 700px) {
+  .practice-sheet-brief { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; }
+}
+.practice-timer, .practice-picks {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.practice-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.practice-timer .drill-label { flex-basis: 100%; }
+.practice-timer-clock { font: 700 34px var(--mono); margin-right: auto; font-variant-numeric: tabular-nums; }
+.practice-timer.is-up { border-color: var(--hi); }
+.practice-timer.is-up .practice-timer-clock, .practice-timer.is-up .drill-label { color: var(--hi); }
+.practice-picks ol { margin: 8px 0 12px; }
+.practice-picks li { overflow-wrap: anywhere; }
+.practice-picks a { color: var(--info); font-weight: 600; }
+.practice-picks .btn { display: flex; margin-top: 8px; }
+
+.practice-fresh { font-size: 12px; padding: 3px 10px; margin-left: 8px; }
+.practice-unsaved { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--bad); }
+.practice-chip {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 30;
+  padding: 9px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  text-decoration: none;
+}
+.practice-chip b { font-family: var(--mono); }
+.practice-chip.is-up { border-color: var(--hi); color: var(--hi); }
+
+.practice-field { margin-bottom: 20px; }
+.practice-field label { display: block; font-weight: 700; font-size: 16px; }
+.practice-field p { margin: 4px 0 8px; font-size: 14px; color: var(--muted); }
+.practice-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  field-sizing: content; /* grows with the text where supported; resizable everywhere */
+  resize: vertical;
+  font: 15px/1.6 var(--font);
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.practice-checks { margin: 22px 0 0; padding: 8px 16px 16px; border: 1px solid var(--line); border-left: 3px solid var(--hi); border-radius: var(--radius); background: var(--panel); min-width: 0; }
+.practice-checks legend { font-weight: 700; padding: 0 6px; }
+.practice-checks legend span { font: 600 12px var(--mono); color: var(--faint); }
+.practice-checks .drill-hint { margin: 0 0 6px; }
+.practice-checks label { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.practice-checks input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ok); }
+.practice-clear { margin-left: auto; }
+
 @media (max-width: 900px) {
   .drill-grid { grid-template-columns: minmax(0, 1fr); }
-  .drill-predict { margin-left: 0; }
+  .drill-predict, .practice-clear { margin-left: 0; }
 }
 
 /* ─── Lesson page card ─────────────────────────────────────────────── */

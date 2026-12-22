@@ -54,6 +54,8 @@ export interface Assert {
   ok(condition: unknown, label?: string): void;
   /** The call must throw. The error type is not checked: languages disagree on type names. */
   throws(call: () => unknown, label?: string): void;
+  /** The call must return a promise that rejects, or throw. Await it. */
+  rejects(call: () => unknown, label?: string): Promise<void>;
 }
 
 /** One test. `run` receives the learner's export (function or class) and an assertion kit. */
@@ -61,7 +63,7 @@ export interface Case {
   name: string;
   /** A short, human-readable description of the input, built lazily so huge inputs cost nothing. */
   input?: () => string;
-  run(subject: unknown, t: Assert): void;
+  run(subject: unknown, t: Assert): void | Promise<void>;
 }
 
 export interface Drill {
@@ -88,7 +90,8 @@ export interface CaseResult {
 }
 
 export type RunEvent =
-  | { type: 'compiled' }
+  /** `total` is how many cases the drill has, so a run stopped partway is never mistaken for a whole one. */
+  | { type: 'compiled'; total: number }
   | { type: 'start'; index: number; name: string }
   | { type: 'case'; result: CaseResult }
   | { type: 'done' };
@@ -101,4 +104,36 @@ export interface RunSummary {
   errored: number;
   /** Every case passed. */
   solved: boolean;
+}
+
+/** One box the learner fills in on a write-up page. */
+export interface WriteUpSection {
+  /** Stable key the text is saved under. */
+  id: string;
+  title: string;
+  /** What to put in the box. */
+  prompt: string;
+}
+
+/**
+ * A practice item answered in prose, not code: a design exercise, a timed set, a behavioural story.
+ * It lives in `src/drills/<id>/writeup.ts` (no `meta.ts`, `cases.ts` or `starter.ts`). The learner marks it
+ * done themselves after going through `selfCheck`.
+ */
+export interface WriteUpMeta {
+  /** Folder name and URL slug. */
+  id: string;
+  /** The Kinetic lesson that teaches the idea (a `TOPICS` id). */
+  lessonId: string;
+  title: string;
+  difficulty: Difficulty;
+  /** The task, in plain sentences. Rendered with `InlineText`. */
+  prompt: string[];
+  sections: WriteUpSection[];
+  /** Questions to hold the finished text against. They describe a good answer without writing one. */
+  selfCheck: string[];
+  /** Offer a countdown of this many minutes. */
+  timerMinutes?: number;
+  /** Offer to pick this many built drills at random (for timed sets). */
+  picksDrills?: number;
 }

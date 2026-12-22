@@ -49,14 +49,14 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (!(entry in exported)) {
       throw new Error(`Your code has to export \`${entry}\`. Add \`export\` in front of it, and keep the name exactly as written.`);
     }
-    post({ type: 'compiled' });
+    post({ type: 'compiled', total: cases.length });
 
     const capture = createOutputCapture();
     const realConsole = self.console;
     const log = capture.log;
     self.console = { ...realConsole, log, info: log, warn: log, error: log, debug: log };
     try {
-      runCases(exported[entry], cases, { capture, onEvent: post });
+      await runCases(exported[entry], cases, { capture, onEvent: post });
     } finally {
       self.console = realConsole;
     }

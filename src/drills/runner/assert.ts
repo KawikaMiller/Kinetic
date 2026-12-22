@@ -13,6 +13,8 @@ export class AssertionFailure extends Error {
   }
 }
 
+export const isUnimplemented = (error: unknown) => error instanceof Error && error.message.startsWith(NOT_IMPLEMENTED);
+
 const withLabel = (label: string | undefined, message: string) => (label ? `${label}: ${message}` : message);
 
 export const assertKit: Assert = {
@@ -29,9 +31,18 @@ export const assertKit: Assert = {
       call();
     } catch (error) {
       // An unfilled stub throws too, which must not count as the throw the test is looking for.
-      if (error instanceof Error && error.message.startsWith(NOT_IMPLEMENTED)) throw error;
+      if (isUnimplemented(error)) throw error;
       return;
     }
     throw new AssertionFailure(withLabel(label, 'expected the call to throw, but it returned normally'));
+  },
+  async rejects(call, label) {
+    try {
+      await call();
+    } catch (error) {
+      if (isUnimplemented(error)) throw error;
+      return;
+    }
+    throw new AssertionFailure(withLabel(label, 'expected the call to reject, but it resolved'));
   },
 };

@@ -28,6 +28,7 @@ export function runInWorker(request: WorkerRequest, onEvent: (event: RunEvent) =
   const worker = new Worker(new URL('./run.worker.ts', import.meta.url), { type: 'module' });
   const results: CaseResult[] = [];
   let current: string | null = null;
+  let total = 0;
   let settle: (outcome: RunOutcome) => void = () => {};
   const done = new Promise<RunOutcome>((resolve) => {
     settle = resolve;
@@ -39,12 +40,13 @@ export function runInWorker(request: WorkerRequest, onEvent: (event: RunEvent) =
     settle(outcome);
   };
   const stop = (reason: 'timeout' | 'cancelled') =>
-    finish({ status: 'stopped', reason, results: [...results], stuckOn: current, summary: summarize(results) });
+    finish({ status: 'stopped', reason, results: [...results], stuckOn: current, summary: summarize(results, total) });
   const timer = setTimeout(() => stop('timeout'), timeoutMs);
 
   worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
     const message = event.data;
     if (message.type === 'fatal') return finish({ status: 'fatal', message: message.message });
+    if (message.type === 'compiled') total = message.total;
     if (message.type === 'start') current = message.name;
     if (message.type === 'case') {
       results.push(message.result);

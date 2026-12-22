@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Worker } from 'node:worker_threads';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DRILLS_DIR = path.join(ROOT, 'src', 'drills');
@@ -58,8 +59,37 @@ const red = (s) => paint(31, s);
 const yellow = (s) => paint(33, s);
 const dim = (s) => paint(2, s);
 
+// A promise the learner's code rejects and nobody awaits must not take the runner (or --watch) down with it.
+process.on('unhandledRejection', (error) => console.error(red(`Unhandled rejection: ${error instanceof Error ? error.message : error}`)));
+
+/** A whole run that takes longer than this is stopped. The environment override is for the test. */
+const RUN_LIMIT_MS = Number(process.env.DRILL_TIMEOUT_MS) || 60_000;
+
+// Code that loops on `await` or never loops back at all starves every timer on this thread, the per-case
+// time limit included. Only another thread can still stop it.
+function startWatchdog() {
+  const message = `\nStopped: still running after ${RUN_LIMIT_MS / 1000} s. The case after the last one above never finished.\n`;
+  return new Worker(
+    `const { workerData } = require('node:worker_threads');
+     setTimeout(() => {
+       require('node:fs').writeSync(2, workerData.message);
+       process.kill(process.pid, 'SIGKILL');
+     }, workerData.limit);`,
+    { eval: true, workerData: { message, limit: RUN_LIMIT_MS } },
+  );
+}
+
 let runNumber = 0;
 async function runOnce() {
+  const watchdog = startWatchdog();
+  const solved = await runFile();
+  // Stand the watchdog down only once the event loop answers again: a loop the file left behind would block it.
+  await new Promise((resolve) => setImmediate(resolve));
+  await watchdog.terminate();
+  return solved;
+}
+
+async function runFile() {
   console.log(`${paint(1, meta.title)} ${dim(`(${path.relative(ROOT, file)})`)}`);
   let subject;
   const capture = createOutputCapture();
@@ -74,25 +104,29 @@ async function runOnce() {
     console.log(red(`\nYour file didn't load: ${error instanceof Error ? error.message : error}`));
     return false;
   }
+  const report = (r) => {
+    const mark = r.verdict === 'pass' ? green('✓') : r.verdict === 'fail' ? red('✗') : yellow('!');
+    realLog(`  ${mark} ${r.name} ${dim(`${r.ms} ms`)}`);
+    if (r.verdict !== 'pass' && !r.unimplemented) {
+      if (r.input) realLog(dim(`      input   ${r.input}`));
+      if (r.message) realLog(`      ${r.verdict === 'fail' ? 'result ' : 'threw  '} ${r.message}`);
+    }
+    for (const line of r.output) realLog(dim(`      | ${line}`));
+  };
+  // Each result prints as it arrives, so a case that runs for a long time is the one after the last line.
+  const onEvent = (event) => {
+    if (event.type === 'case') report(event.result);
+  };
   console.log = capture.log;
   let results;
   let summary;
   try {
-    ({ results, summary } = runCases(subject, cases, { capture }));
+    ({ results, summary } = await runCases(subject, cases, { capture, onEvent }));
   } finally {
     console.log = realLog;
   }
 
   const stubOnly = results.every((r) => r.unimplemented);
-  for (const r of results) {
-    const mark = r.verdict === 'pass' ? green('✓') : r.verdict === 'fail' ? red('✗') : yellow('!');
-    console.log(`  ${mark} ${r.name} ${dim(`${r.ms} ms`)}`);
-    if (r.verdict !== 'pass' && !stubOnly) {
-      if (r.input) console.log(dim(`      input   ${r.input}`));
-      if (r.message) console.log(`      ${r.verdict === 'fail' ? 'result ' : 'threw  '} ${r.message}`);
-    }
-    for (const line of r.output) console.log(dim(`      | ${line}`));
-  }
   console.log(
     stubOnly
       ? yellow('\nNothing to check yet: the starter still says "Not implemented".')
@@ -113,5 +147,7 @@ if (flag('watch')) {
     }, 150);
   });
 } else {
-  process.exitCode = (await runOnce()) ? 0 : 1;
+  const code = (await runOnce()) ? 0 : 1;
+  // Timers the file left running would otherwise keep the process alive. Exit once the output is flushed.
+  process.stdout.write('', () => process.exit(code));
 }

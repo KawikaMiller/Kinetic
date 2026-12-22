@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import { plural } from '../../core/format';
+import { mergeIntervals, type Interval, INTERVAL_NAMES as NAMES, span } from '../../core/intervals';
 import { createRecorder } from '../../core/recorder';
 import type { Frame } from '../../core/types';
-import { assignRooms, mergeIntervals, selectActivities, sweepOverlap, type Interval, type TieRule } from './intervals';
+import { assignRooms, selectActivities, sweepOverlap, type TieRule } from './intervals';
 import { bruteCrossings, sweepCrossings, type Crossing, type HSeg, type VSeg } from './segments';
 
 const hl = (v: ReactNode, tone = '') => <span className={`hl ${tone}`.trim()}>{v}</span>;
-export const span = (x: Interval) => `[${x.start}, ${x.end})`;
-export const NAMES = 'abcdefghij';
 
 // ── merge ─────────────────────────────────────────────────────────────────
 

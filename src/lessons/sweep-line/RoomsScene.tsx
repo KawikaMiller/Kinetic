@@ -1,16 +1,17 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Tray } from '../../components/Panel';
 import { StageFrame } from '../../components/StageFrame';
+import { IntervalControls } from '../../components/intervals/IntervalControls';
+import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
+import { useIntervals } from '../../components/intervals/useIntervals';
 import { Legend, Provenance, ProvenanceRow, Segmented, Stat, Stats, Toggle } from '../../components/ui';
 import { plural } from '../../core/format';
+import { INTERVAL_NAMES as NAMES } from '../../core/intervals';
 import { plainTone } from '../../core/tone';
 import { usePlayer } from '../../core/usePlayer';
-import { NAMES, roomFrames } from './frames';
-import { IntervalControls } from './IntervalControls';
+import { roomFrames } from './frames';
 import type { TieRule } from './intervals';
 import { OPENING, ROOMS_PRESETS } from './presets';
-import { Timeline } from './Timeline';
-import { useIntervals } from './useIntervals';
 
 const STEP_MS = 800;
 
@@ -59,7 +60,7 @@ export function RoomsScene({ picker }: { picker: ReactNode }) {
     >
       <div className="sw-stage stage-pad">
         {view === 'events' ? (
-          <Timeline
+          <IntervalTimeline
             intervals={state.intervals}
             tone={(i) => (live.has(i) ? (f.over ? 'bad' : 'info') : 'dim')}
             now={f.now}
@@ -67,7 +68,7 @@ export function RoomsScene({ picker }: { picker: ReactNode }) {
             ariaLabel="Meetings as bars with the sweep line"
           />
         ) : (
-          <Timeline
+          <IntervalTimeline
             intervals={state.intervals}
             lanes={rooms.room}
             laneCount={rooms.rooms}
