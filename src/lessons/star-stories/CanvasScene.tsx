@@ -4,7 +4,7 @@ import { StageFrame } from '../../components/StageFrame';
 import { Button, Hint, Legend, Segmented, Stat, Stats, TextArea } from '../../components/ui';
 import { useIntroCaption } from '../../core/caption';
 import { plural } from '../../core/format';
-import { createPersistedStore, usePersistedStore } from '../../core/storage';
+import { createPersistedStore, usePersistedStore, useSaveFailed } from '../../core/storage';
 import { CheckList } from './CheckList';
 import { PART_LEGEND } from './legend';
 import { PartsBar } from './PartsBar';
@@ -36,6 +36,8 @@ const SOURCES: { value: Source; label: string }[] = [
 export function CanvasScene({ picker }: { picker: ReactNode }) {
   const draft = usePersistedStore(draftStore);
   const cleared = usePersistedStore(clearedStore);
+  const draftFailed = useSaveFailed(draftStore);
+  const clearedFailed = useSaveFailed(clearedStore);
   const [source, setSource] = useState<Source>('mine');
   const [exampleId, setExampleId] = useState<ExampleId>('deploy');
   const mine = source === 'mine';
@@ -52,7 +54,7 @@ export function CanvasScene({ picker }: { picker: ReactNode }) {
     source,
   );
 
-  const edit = (id: PartId, text: string) => draftStore.set({ ...draftStore.get(), [id]: text });
+  const edit = (id: PartId, text: string) => draftStore.update((d) => ({ ...d, [id]: text }));
 
   return (
     <StageFrame
@@ -128,6 +130,9 @@ export function CanvasScene({ picker }: { picker: ReactNode }) {
             </Hint>
           </Box>
         </div>
+        {mine && (draftFailed || clearedFailed) && (
+          <Hint tone="bad" block>Not saved: your browser refused the write. Copy your text somewhere safe, or it will be lost on reload.</Hint>
+        )}
         <Hint tone="muted" block>
           Kept in this browser only (local storage, when the browser allows it), and this page sends it nowhere. Browser extensions you have installed may still be
           able to read what you type. Leave out names and anything confidential.
