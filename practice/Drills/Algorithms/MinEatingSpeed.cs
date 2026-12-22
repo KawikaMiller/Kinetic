@@ -19,7 +19,7 @@ namespace Drills.Algorithms;
 /// Before coding, answer in chat:
 /// 1. For one particular speed, how do you work out the hours needed, and how large can that get?
 /// 2. What are the slowest and fastest speeds that could be the answer?
-/// 3. If speed k is fast enough, what do you know about k + 1?
+/// 3. For which inputs can you name the answer without any work at all?
 /// </summary>
 public static class MinEatingSpeed
 {

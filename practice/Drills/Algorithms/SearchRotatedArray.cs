@@ -16,7 +16,7 @@ namespace Drills.Algorithms;
 ///
 /// Before coding, answer in chat:
 /// 1. Draw the values as a graph. What shape is it?
-/// 2. Cut the array in the middle. What can you say for certain about each side?
+/// 2. What changes, and what stays the same, compared with an array that was never rotated?
 /// 3. Which rotations would be easy to get wrong?
 /// </summary>
 public static class SearchRotatedArray

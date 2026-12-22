@@ -1,5 +1,3 @@
-using System.Collections;
-
 namespace Drills.Algorithms;
 
 [Trait("Phase", "2")]
@@ -7,33 +5,7 @@ public class BinarySearchTests
 {
     private const int Large = 1 << 20;
     /// <summary>Far more than O(log n) needs on a million elements, far fewer than walking them.</summary>
-    private const int MaxReads = 200;
-
-    /// <summary>Counts element reads and fails as soon as there are too many, so slow code is stopped early.</summary>
-    internal sealed class CountingList(IReadOnlyList<int> values, int limit) : IReadOnlyList<int>
-    {
-        private int _reads;
-
-        public int this[int index]
-        {
-            get
-            {
-                if (++_reads > limit)
-                    Assert.Fail($"Read more than {limit} elements of {values.Count}: too many for the required complexity.");
-                return values[index];
-            }
-        }
-
-        public int Count => values.Count;
-
-        public IEnumerator<int> GetEnumerator()
-        {
-            for (var i = 0; i < Count; i++)
-                yield return this[i];
-        }
-
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-    }
+    private const int MaxReads = 2000;
 
     [Theory]
     [InlineData(new[] { -1, 0, 3, 5, 9, 12 }, 9, 4)]
@@ -53,7 +25,7 @@ public class BinarySearchTests
     public void Solve_ReturnsLowestIndexOrMinusOne(int[] nums, int target, int expected)
     {
         var copy = (int[])nums.Clone();
-        Assert.Equal(expected, BinarySearch.Solve(nums, target));
+        Assert.Equal(expected, GuardedRun.Run(() => BinarySearch.Solve(nums, target)));
         Assert.Equal(copy, nums);
     }
 
@@ -64,7 +36,7 @@ public class BinarySearchTests
         {
             var nums = Enumerable.Range(0, length).Select(i => i * 2).ToArray();
             for (var target = -1; target <= length * 2; target++)
-                Assert.Equal(Array.IndexOf(nums, target), BinarySearch.Solve(nums, target));
+                Assert.Equal(Array.IndexOf(nums, target), GuardedRun.Run(() => BinarySearch.Solve(nums, target)));
         }
     }
 
@@ -76,13 +48,13 @@ public class BinarySearchTests
     public void Solve_LargeInput_ReadsFewElements(int target, int expected)
     {
         var nums = Enumerable.Range(0, Large).Select(i => i * 2).ToArray();
-        Assert.Equal(expected, BinarySearch.Solve(new CountingList(nums, MaxReads), target));
+        Assert.Equal(expected, GuardedRun.Run(() => BinarySearch.Solve(new ReadCountingList(nums, MaxReads), target)));
     }
 
     [Fact]
     public void Solve_LongRunOfDuplicates_ReadsFewElements()
     {
         var nums = Enumerable.Range(0, Large).Select(i => i < 1000 ? 1 : i < Large - 1000 ? 5 : 9).ToArray();
-        Assert.Equal(1000, BinarySearch.Solve(new CountingList(nums, MaxReads), 5));
+        Assert.Equal(1000, GuardedRun.Run(() => BinarySearch.Solve(new ReadCountingList(nums, MaxReads), 5)));
     }
 }

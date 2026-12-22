@@ -12,8 +12,9 @@ namespace Drills.Algorithms;
 ///
 /// Constraints:
 /// - Throw ArgumentOutOfRangeException when n is less than 1 or greater than the length.
-/// - O(length) time, O(1) extra memory (the call stack counts).
-/// - The list can be 200,000 nodes long.
+/// - O(length) time, O(1) extra memory. Recursion uses memory too and counts, though the
+///   tests cannot detect it.
+/// - The list can be 100,000 nodes long.
 ///
 /// Before coding, answer in chat:
 /// 1. To remove a node, which other node must you be holding?

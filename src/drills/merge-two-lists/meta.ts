@@ -16,7 +16,7 @@ export default {
     { call: 'mergeTwoLists(null, null)', returns: 'null' },
   ],
   constraints: [
-    'Must be O(n + m) time and O(1) extra memory (the call stack counts).',
+    'Must be O(n + m) time and O(1) extra memory (the call stack counts). The browser tests cannot measure memory, so hold yourself to it.',
     'Either list may be empty. Each can be 100,000 nodes long.',
     'When two values are equal, either node may come first.',
   ],

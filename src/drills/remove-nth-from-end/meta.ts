@@ -16,9 +16,9 @@ export default {
     { call: 'removeNthFromEnd(1, 1)', returns: 'null' },
   ],
   constraints: [
-    'Throw an error when `n` is less than 1 or greater than the length of the list (so any `n` for an empty list).',
-    'Must be O(length) time and O(1) extra memory (the call stack counts).',
-    'The list can be 200,000 nodes long.',
+    'Throw an `Error` or `RangeError` when `n` is less than 1 or greater than the length of the list (so any `n` for an empty list). Check for it on purpose: a `TypeError` from following `null` does not count.',
+    'Must be O(length) time and O(1) extra memory (the call stack counts). The browser tests cannot measure memory, so hold yourself to it.',
+    'The list can be 100,000 nodes long.',
   ],
   think: [
     'To remove a node, which other node do you need to be holding?',

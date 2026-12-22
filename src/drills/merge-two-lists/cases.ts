@@ -1,7 +1,6 @@
 import type { Case } from '../types.ts';
 import { scenario, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
-import { listFrom, type ListNode } from '../runner/structures.ts';
-import { nodesOf } from '../reverse-linked-list/nodes.ts';
+import { listFrom, nodesOf, type ListNode } from '../runner/structures.ts';
 
 type Merge = (a: ListNode | null, b: ListNode | null) => ListNode | null;
 

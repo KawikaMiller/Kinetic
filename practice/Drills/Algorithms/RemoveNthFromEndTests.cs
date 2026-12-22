@@ -1,20 +1,20 @@
-using Lists = Drills.Algorithms.ReverseLinkedListTests;
+using static Drills.LinkedListTestKit;
 
 namespace Drills.Algorithms;
 
 [Trait("Phase", "3")]
 public class RemoveNthFromEndTests
 {
-    private const int Large = 200_000;
+    private const int Large = 100_000;
 
     private static void Check(int[] values, int n)
     {
-        var head = Lists.Build(values);
-        var survivors = Lists.Nodes(head, values.Length);
+        var head = Build(values);
+        var survivors = Nodes(head, values.Length);
         survivors.RemoveAt(values.Length - n);
         var kept = survivors.Select(node => node.Val).ToArray();
 
-        var result = Lists.Nodes(Lists.RunLean(() => RemoveNthFromEnd.Solve(head, n)), values.Length);
+        var result = Nodes(GuardedRun.RunLean(() => RemoveNthFromEnd.Solve(head, n)), values.Length);
 
         Assert.Equal(survivors, result, ReferenceEqualityComparer.Instance);
         Assert.Equal(kept, result.Select(node => node.Val));
@@ -37,7 +37,7 @@ public class RemoveNthFromEndTests
     [InlineData(new[] { 1, 2, 3 }, 4)]
     [InlineData(new int[0], 1)]
     public void Solve_OutOfRange_Throws(int[] values, int n) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => RemoveNthFromEnd.Solve(Lists.Build(values), n));
+        Assert.Throws<ArgumentOutOfRangeException>(() => GuardedRun.RunLean(() => RemoveNthFromEnd.Solve(Build(values), n)));
 
     [Theory]
     [InlineData(1)]

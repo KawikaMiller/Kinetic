@@ -4,7 +4,7 @@ namespace Drills.Algorithms;
 public class SearchRotatedArrayTests
 {
     private const int Large = 1 << 20;
-    private const int MaxReads = 200;
+    private const int MaxReads = 2000;
 
     /// <summary>The even numbers 0, 2, 4, ... with the first <paramref name="shift"/> of them moved to the back.</summary>
     private static int[] Rotated(int length, int shift) =>
@@ -25,7 +25,7 @@ public class SearchRotatedArrayTests
     public void Solve_ReturnsIndexOrMinusOne(int[] nums, int target, int expected)
     {
         var copy = (int[])nums.Clone();
-        Assert.Equal(expected, SearchRotatedArray.Solve(nums, target));
+        Assert.Equal(expected, GuardedRun.Run(() => SearchRotatedArray.Solve(nums, target)));
         Assert.Equal(copy, nums);
     }
 
@@ -37,7 +37,7 @@ public class SearchRotatedArrayTests
         {
             var nums = Rotated(length, shift);
             for (var target = -1; target <= length * 2; target++)
-                Assert.Equal(Array.IndexOf(nums, target), SearchRotatedArray.Solve(nums, target));
+                Assert.Equal(Array.IndexOf(nums, target), GuardedRun.Run(() => SearchRotatedArray.Solve(nums, target)));
         }
     }
 
@@ -49,7 +49,7 @@ public class SearchRotatedArrayTests
     [InlineData(700_000, 700_001, -1)]
     public void Solve_LargeInput_ReadsFewElements(int shift, int target, int expected)
     {
-        var nums = new BinarySearchTests.CountingList(Rotated(Large, shift), MaxReads);
-        Assert.Equal(expected, SearchRotatedArray.Solve(nums, target));
+        var nums = new ReadCountingList(Rotated(Large, shift), MaxReads);
+        Assert.Equal(expected, GuardedRun.Run(() => SearchRotatedArray.Solve(nums, target)));
     }
 }

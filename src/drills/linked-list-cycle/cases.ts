@@ -20,7 +20,7 @@ const cycleCase = (name: string, values: () => number[], cycleAt: number | undef
 const small = (name: string, values: number[], cycleAt?: number) => cycleCase(name, () => values, cycleAt, `[${values.join(', ')}]`);
 
 const LARGE = 200_000;
-const large = (name: string, cycleAt?: number) => cycleCase(name, () => Array.from({ length: LARGE }, (_, i) => i), cycleAt, `${LARGE} nodes`);
+const large = (name: string, cycleAt?: number, length = LARGE) => cycleCase(name, () => Array.from({ length }, (_, i) => i), cycleAt, `${length} nodes`);
 
 export default [
   small('Basic cycle', [3, 2, 0, -4], 1),
@@ -39,7 +39,7 @@ export default [
       for (let at = 0; at < length; at++) t.equal(has(listFrom(values, at)), true, `${length} nodes, tail links to index ${at}`);
     }
   }),
-  large('Large, no cycle'),
+  large('Very large, no cycle', undefined, 300_000),
   large('Large, cycle back to the head', 0),
   large('Large, short cycle at the end', LARGE - 2),
   large('Large, cycle from the middle', LARGE / 2),

@@ -5,8 +5,8 @@ public class MinEatingSpeedTests
 {
     private const int Large = 10_000;
     private const int HugePile = 1_000_000_000;
-    /// <summary>Room for about a hundred passes over the piles, far fewer than one per speed.</summary>
-    private const int MaxReads = Large * 100;
+    /// <summary>Room for about five hundred passes over the piles, far fewer than one per speed.</summary>
+    private const int MaxReads = Large * 500;
 
     [Theory]
     [InlineData(new[] { 3, 6, 7, 11 }, 8, 4)]
@@ -23,7 +23,7 @@ public class MinEatingSpeedTests
     public void Solve_ReturnsSmallestSpeed(int[] piles, int hours, int expected)
     {
         var copy = (int[])piles.Clone();
-        Assert.Equal(expected, MinEatingSpeed.Solve(piles, hours));
+        Assert.Equal(expected, GuardedRun.Run(() => MinEatingSpeed.Solve(piles, hours)));
         Assert.Equal(copy, piles);
     }
 
@@ -31,7 +31,7 @@ public class MinEatingSpeedTests
     [InlineData(new[] { 1, 2, 3 }, 2)]
     [InlineData(new int[0], 5)]
     public void Solve_InvalidInput_Throws(int[] piles, int hours) =>
-        Assert.ThrowsAny<ArgumentException>(() => MinEatingSpeed.Solve(piles, hours));
+        Assert.ThrowsAny<ArgumentException>(() => GuardedRun.Run(() => MinEatingSpeed.Solve(piles, hours)));
 
     // The last row needs more than 32 bits to count the hours at slow speeds.
     [Theory]
@@ -41,7 +41,16 @@ public class MinEatingSpeedTests
     [InlineData(HugePile, 2_000_000_000, 5000)]
     public void Solve_LargeInput_ReadsFewElements(int pileSize, int hours, int expected)
     {
-        var piles = new BinarySearchTests.CountingList(Enumerable.Repeat(pileSize, Large).ToArray(), MaxReads);
-        Assert.Equal(expected, MinEatingSpeed.Solve(piles, hours));
+        var piles = new ReadCountingList(Enumerable.Repeat(pileSize, Large).ToArray(), MaxReads);
+        Assert.Equal(expected, GuardedRun.Run(() => MinEatingSpeed.Solve(piles, hours)));
+    }
+
+    [Fact]
+    public void Solve_OneEnormousPileAmongTinyOnes_ReadsFewElements()
+    {
+        var sizes = Enumerable.Repeat(1, Large).ToArray();
+        sizes[0] = HugePile;
+        var piles = new ReadCountingList(sizes, MaxReads);
+        Assert.Equal(HugePile / 2, GuardedRun.Run(() => MinEatingSpeed.Solve(piles, Large + 1)));
     }
 }

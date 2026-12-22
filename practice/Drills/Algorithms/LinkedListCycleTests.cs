@@ -1,4 +1,4 @@
-using Lists = Drills.Algorithms.ReverseLinkedListTests;
+using static Drills.LinkedListTestKit;
 
 namespace Drills.Algorithms;
 
@@ -8,10 +8,10 @@ public class LinkedListCycleTests
     private const int Large = 200_000;
 
     /// <summary>Builds the list; a <paramref name="cycleAt"/> of -1 leaves it ending in null.</summary>
-    private static (ListNode? Head, List<ListNode> Nodes) Build(int[] values, int cycleAt)
+    private static (ListNode? Head, List<ListNode> Nodes) BuildLinked(int[] values, int cycleAt)
     {
-        var head = Lists.Build(values);
-        var nodes = Lists.Nodes(head, values.Length);
+        var head = LinkedListTestKit.Build(values);
+        var nodes = Nodes(head, values.Length);
         if (cycleAt >= 0)
             nodes[^1].Next = nodes[cycleAt];
         return (head, nodes);
@@ -19,10 +19,10 @@ public class LinkedListCycleTests
 
     private static void Check(int[] values, int cycleAt)
     {
-        var (head, nodes) = Build(values, cycleAt);
+        var (head, nodes) = BuildLinked(values, cycleAt);
         var links = nodes.Select(n => n.Next).ToArray();
 
-        Assert.Equal(cycleAt >= 0, Lists.RunLean(() => LinkedListCycle.HasCycle(head)));
+        Assert.Equal(cycleAt >= 0, GuardedRun.RunLean(() => LinkedListCycle.HasCycle(head)));
 
         Assert.Equal(links, nodes.Select(n => n.Next), ReferenceEqualityComparer.Instance);
         Assert.Equal(values, nodes.Select(n => n.Val));
@@ -48,9 +48,11 @@ public class LinkedListCycleTests
     }
 
     [Theory]
-    [InlineData(-1)]
     [InlineData(0)]
     [InlineData(Large - 2)]
     [InlineData(Large / 2)]
     public void HasCycle_LargeList_IsQuickAndLean(int cycleAt) => Check(Enumerable.Range(0, Large).ToArray(), cycleAt);
+
+    [Fact]
+    public void HasCycle_VeryLargeListWithoutOne_IsQuickAndLean() => Check(Enumerable.Range(0, 300_000).ToArray(), -1);
 }

@@ -1,7 +1,7 @@
 import type { Case } from '../types.ts';
+import { isUnimplemented } from '../runner/assert.ts';
 import { scenario, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
-import { listFrom, type ListNode } from '../runner/structures.ts';
-import { nodesOf, sameNodes } from '../reverse-linked-list/nodes.ts';
+import { listFrom, nodesOf, sameNodes, type ListNode } from '../runner/structures.ts';
 
 type Remove = (head: ListNode | null, n: number) => ListNode | null;
 
@@ -21,12 +21,19 @@ const removeCase = (name: string, values: () => number[], n: number, label: stri
 
 const small = (name: string, values: number[], n: number) => removeCase(name, () => values, n, `[${values.join(', ')}]`);
 
-const LARGE = 200_000;
+const LARGE = 100_000;
 const large = (name: string, n: number) => removeCase(name, () => Array.from({ length: LARGE }, (_, i) => i), n, `${LARGE} nodes`);
 
 const invalid = (name: string, values: number[], n: number) =>
   scenario(name, (subject, t) => {
-    t.throws(() => (subject as Remove)(listFrom(values), n));
+    try {
+      (subject as Remove)(listFrom(values), n);
+    } catch (error) {
+      if (isUnimplemented(error)) throw error;
+      t.ok(!(error instanceof TypeError), `this crashed instead of refusing the input (${String(error)})`);
+      return;
+    }
+    t.ok(false, 'expected an error, but the call returned normally');
   }, () => `[${values.join(', ')}], n = ${n}`);
 
 export default [

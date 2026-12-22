@@ -1,4 +1,4 @@
-using Lists = Drills.Algorithms.ReverseLinkedListTests;
+using static Drills.LinkedListTestKit;
 
 namespace Drills.Algorithms;
 
@@ -9,12 +9,12 @@ public class MergeTwoListsTests
 
     private static void Check(int[] left, int[] right)
     {
-        var a = Lists.Build(left);
-        var b = Lists.Build(right);
-        var originals = new HashSet<ListNode>(Lists.Nodes(a, left.Length), ReferenceEqualityComparer.Instance);
-        originals.UnionWith(Lists.Nodes(b, right.Length));
+        var a = Build(left);
+        var b = Build(right);
+        var originals = new HashSet<ListNode>(Nodes(a, left.Length), ReferenceEqualityComparer.Instance);
+        originals.UnionWith(Nodes(b, right.Length));
 
-        var result = Lists.Nodes(Lists.RunLean(() => MergeTwoLists.Solve(a, b)), left.Length + right.Length);
+        var result = Nodes(GuardedRun.RunLean(() => MergeTwoLists.Solve(a, b)), left.Length + right.Length);
 
         Assert.Equal(left.Concat(right).Order(), result.Select(n => n.Val));
         Assert.All(result, n => Assert.True(originals.Remove(n), "each original node must appear exactly once"));

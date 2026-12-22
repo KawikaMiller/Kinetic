@@ -11,7 +11,8 @@ namespace Drills.Algorithms;
 /// - null and null        -> null
 ///
 /// Constraints:
-/// - O(n + m) time, O(1) extra memory (the call stack counts).
+/// - O(n + m) time, O(1) extra memory. Recursion uses memory too and counts, though the
+///   tests cannot detect it.
 /// - Each list can be 100,000 nodes long. On equal values either node may come first.
 ///
 /// Before coding, answer in chat:

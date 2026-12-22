@@ -22,7 +22,7 @@ export default {
   ],
   think: [
     'Draw the values of a rotated array as a graph. What shape is it?',
-    'Pick any element in the middle. What can you say for certain about the stretch on each side of it?',
+    'What changes, and what stays the same, compared with an array that was never rotated?',
     'Which rotations would be easy to get wrong?',
   ],
   hints: [

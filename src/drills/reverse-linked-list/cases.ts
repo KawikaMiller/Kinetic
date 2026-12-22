@@ -1,7 +1,6 @@
 import type { Case } from '../types.ts';
 import { scenario, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
-import { listFrom, type ListNode } from '../runner/structures.ts';
-import { nodesOf, sameNodes } from './nodes.ts';
+import { listFrom, nodesOf, sameNodes, type ListNode } from '../runner/structures.ts';
 
 const call = (subject: unknown, head: ListNode | null) => (subject as (h: ListNode | null) => ListNode | null)(head);
 

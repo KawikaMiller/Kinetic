@@ -1,4 +1,4 @@
-import { AssertionFailure } from '../runner/assert.ts';
+import { AssertionFailure } from './assert.ts';
 
 const INDEX = /^\d+$/;
 

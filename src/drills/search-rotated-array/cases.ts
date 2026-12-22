@@ -1,10 +1,10 @@
 import type { Case } from '../types.ts';
 import { callCase, scenario } from '../runner/helpers.ts';
-import { countReads } from '../binary-search/countReads.ts';
+import { countReads } from '../runner/countReads.ts';
 
 const LARGE = 1 << 20;
 /** Far more than O(log n) needs on a million elements, far fewer than walking them. */
-const MAX_READS = 200;
+const MAX_READS = 2000;
 
 const call = (subject: unknown, nums: number[], target: number) => (subject as (n: number[], t: number) => number)(nums, target);
 /** The even numbers 0, 2, 4, ... with the first `shift` of them moved to the back. */

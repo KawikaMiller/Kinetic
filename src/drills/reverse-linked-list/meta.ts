@@ -15,7 +15,7 @@ export default {
     { call: 'reverseList(7)', returns: '7' },
     { call: 'reverseList(null)', returns: 'null', note: 'an empty list' },
   ],
-  constraints: ['Must be O(n) time and O(1) extra memory (the call stack counts).', 'The list may be empty, and can be 100,000 nodes long.'],
+  constraints: ['Must be O(n) time and O(1) extra memory (the call stack counts). The browser tests cannot measure memory, so hold yourself to it.', 'The list may be empty, and can be 100,000 nodes long.'],
   think: [
     'Draw three nodes. Which arrows have to change, and in what order?',
     'The moment you change one `next`, what can you no longer reach?',

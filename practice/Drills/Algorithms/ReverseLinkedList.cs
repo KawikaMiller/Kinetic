@@ -11,7 +11,8 @@ namespace Drills.Algorithms;
 /// - null         stays    null
 ///
 /// Constraints:
-/// - O(n) time, O(1) extra memory (the call stack counts).
+/// - O(n) time, O(1) extra memory. Recursion uses memory too and counts, though the
+///   tests cannot detect it.
 /// - The list can be 100,000 nodes long.
 ///
 /// Before coding, answer in chat:

@@ -23,19 +23,19 @@ public class MergeSortTests
     public void Solve_SortsWithoutChangingInput(int[] items, int[] expected)
     {
         var copy = (int[])items.Clone();
-        Assert.Equal(expected, MergeSort.Solve(items, Ascending));
+        Assert.Equal(expected, GuardedRun.Run(() => MergeSort.Solve(items, Ascending)));
         Assert.Equal(copy, items);
     }
 
     [Fact]
     public void Solve_FollowsTheComparison() =>
-        Assert.Equal(new[] { 9, 4, 2 }, MergeSort.Solve(new[] { 2, 9, 4 }, (a, b) => b.CompareTo(a)));
+        Assert.Equal(new[] { 9, 4, 2 }, GuardedRun.Run(() => MergeSort.Solve(new[] { 2, 9, 4 }, (a, b) => b.CompareTo(a))));
 
     [Fact]
     public void Solve_TiesKeepOriginalOrder()
     {
         (string Name, int Age)[] people = [("Ana", 30), ("Bo", 25), ("Cy", 30), ("Di", 25), ("Ed", 30)];
-        var result = MergeSort.Solve(people, (a, b) => a.Age.CompareTo(b.Age));
+        var result = GuardedRun.Run(() => MergeSort.Solve(people, (a, b) => a.Age.CompareTo(b.Age)));
         Assert.Equal(new[] { "Bo", "Di", "Ana", "Cy", "Ed" }, result.Select(p => p.Name));
     }
 
@@ -43,7 +43,7 @@ public class MergeSortTests
     public void Solve_TiesKeepOriginalOrder_ManyItems()
     {
         var items = Enumerable.Range(0, 1000).Select(id => (Id: id, Key: id * 7 % 5)).ToArray();
-        var result = MergeSort.Solve(items, (a, b) => a.Key.CompareTo(b.Key));
+        var result = GuardedRun.Run(() => MergeSort.Solve(items, (a, b) => a.Key.CompareTo(b.Key)));
         Assert.Equal(items.OrderBy(i => i.Key).ThenBy(i => i.Id), result);
     }
 
@@ -62,12 +62,12 @@ public class MergeSortTests
             _ => i * 31 % 3,
         }).ToArray();
         var comparisons = 0;
-        var result = MergeSort.Solve(items, (a, b) =>
+        var result = GuardedRun.Run(() => MergeSort.Solve(items, (a, b) =>
         {
             if (++comparisons > MaxComparisons)
                 Assert.Fail($"More than {MaxComparisons} comparisons for {Large} items: that is not O(n log n).");
             return a.CompareTo(b);
-        });
+        }));
         Assert.Equal(items.Order(), result);
     }
 }

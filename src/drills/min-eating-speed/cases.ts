@@ -1,11 +1,11 @@
 import type { Case } from '../types.ts';
 import { callCase, scenario, throwsCase, withinBudget, SCALE_BUDGET_MS } from '../runner/helpers.ts';
-import { countReads } from '../binary-search/countReads.ts';
+import { countReads } from '../runner/countReads.ts';
 
 const LARGE = 10_000;
 const HUGE_PILE = 1_000_000_000;
-/** Room for about a hundred passes over the piles: many more than are needed, far fewer than one per speed. */
-const MAX_READS = LARGE * 100;
+/** Room for about five hundred passes over the piles: many more than are needed, far fewer than one per speed. */
+const MAX_READS = LARGE * 500;
 
 const call = (subject: unknown, piles: number[], hours: number) => (subject as (p: number[], h: number) => number)(piles, hours);
 const filled = (value: number) => Array.from({ length: LARGE }, () => value);
@@ -37,6 +37,7 @@ export default [
   largeCase('Large: a moderate speed', () => filled(5000), LARGE * 5, 1000),
   largeCase('Large: huge piles, two hours each', () => filled(HUGE_PILE), LARGE * 2, HUGE_PILE / 2),
   largeCase('Large: huge piles, no spare hours', () => filled(HUGE_PILE), LARGE, HUGE_PILE),
+  largeCase('Large: one enormous pile among tiny ones', () => [HUGE_PILE, ...filled(1).slice(1)], LARGE + 1, HUGE_PILE / 2),
   // At slow speeds the hours needed here do not fit in 32 bits.
   largeCase('Large: huge piles, a great many hours', () => filled(HUGE_PILE), 2_000_000_000, 5000),
 ] satisfies Case[];

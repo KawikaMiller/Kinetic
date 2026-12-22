@@ -25,7 +25,7 @@ export default {
   think: [
     'For one particular speed, how do you work out the hours needed?',
     'What are the slowest and fastest speeds that could ever be the answer?',
-    'If speed `k` is fast enough, what do you know about speed `k + 1`?',
+    'For which inputs can you name the answer without any work at all?',
   ],
   hints: [
     'Line up every possible speed and mark each one "fast enough" or "too slow". What pattern do the marks make?',

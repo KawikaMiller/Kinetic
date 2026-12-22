@@ -13,12 +13,13 @@ namespace Drills.Algorithms;
 ///
 /// Constraints:
 /// - Do not change the list.
-/// - O(n) time, O(1) extra memory. The list can be 200,000 nodes long.
+/// - O(n) time, O(1) extra memory. Recursion uses memory too and counts, though the tests cannot
+///   detect it. The list can be 300,000 nodes long.
 ///
 /// Before coding, answer in chat:
 /// 1. The simplest solution remembers something. What, and how much memory is that?
 /// 2. On a list with a cycle, can a walk ever reach null?
-/// 3. Two people walk a circular track at different speeds. What eventually happens?
+/// 3. What makes two nodes the same node, rather than two nodes with equal values?
 /// </summary>
 public static class LinkedListCycle
 {

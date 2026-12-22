@@ -18,12 +18,12 @@ export default {
   constraints: [
     'Do not change the list: no rewiring, no extra properties on nodes. The test lists are frozen.',
     'Must be O(n) time and O(1) extra memory. The browser tests cannot measure memory, so hold yourself to it.',
-    'The list may be empty, and can be 200,000 nodes long.',
+    'The list may be empty, and can be 300,000 nodes long.',
   ],
   think: [
     'The simplest solution remembers something. What, and how much memory does that take?',
     'On a list with a cycle, can a walk ever reach `null`?',
-    'Two people walk a circular track at different speeds. What eventually happens?',
+    'What makes two nodes the same node, rather than two nodes with equal values?',
   ],
   hints: [
     'If you may not remember where you have been, what could a second walker on the same list tell you?',
