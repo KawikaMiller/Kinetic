@@ -872,7 +872,8 @@
 `<TextArea label="Test text" value={text} onChange={setText} rows={6} />      // mono by default
 `<TextArea label="Notes" value={v} onChange={setV} mono={false} spellCheck />
 ````
-`The same look and focus ring as `TextField` (same `.text-field` wrapper). Enter inserts a newline.
+``maxLength` and `ariaDescribedBy` pass through to the textarea (show a notice when the limit is reached).
+The same look and focus ring as `TextField` (same `.text-field` wrapper). Enter inserts a newline.
 `Spellcheck is off by default, since this is usually code or data. Highlighting matches inside the
 `text (regex-basics) is lesson-local until a second lesson needs it.
 `
