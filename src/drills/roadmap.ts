@@ -147,6 +147,7 @@ export const PHASES: Phase[] = [
       { id: 'design-url-shortener', title: 'Design a URL Shortener', lessonId: 'system-design-framework', kind: 'write-up' },
       { id: 'design-rate-limiter', title: 'Design a Rate Limiter', lessonId: 'rate-limiting', kind: 'write-up' },
       { id: 'capacity-estimate', title: 'Size a System on One Page', lessonId: 'back-of-envelope', kind: 'write-up' },
+      { id: 'star-stories', title: 'STAR Stories', lessonId: 'star-stories', kind: 'write-up' },
     ],
   },
 ];
