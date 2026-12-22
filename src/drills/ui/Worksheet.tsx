@@ -11,7 +11,7 @@ import './practice.css';
 
 /** The page for a write-up: the task, a box per section, a self-check, and "done" when the learner says so. */
 export function Worksheet({ meta }: { meta: WriteUpMeta }) {
-  const { writeUps, update, clear } = useWriteUps();
+  const { writeUps, saveFailed, update, clear } = useWriteUps();
   const record = writeUps[meta.id] ?? EMPTY_WRITE_UP;
   const picked = record.picks.flatMap((id) => findDrill(id) ?? []);
   const ticked = meta.selfCheck.filter((q) => record.checks.includes(q)).length;
@@ -51,7 +51,7 @@ export function Worksheet({ meta }: { meta: WriteUpMeta }) {
               <InlineText text={p} />
             </p>
           ))}
-          {meta.picksDrills !== undefined && <DrillPicks count={meta.picksDrills} picked={picked} onPick={(picks) => update(meta.id, () => ({ picks }))} />}
+          {meta.picksDrills !== undefined && <DrillPicks count={meta.picksDrills} picked={picked} started={record.timer !== null || Object.values(record.text).some((t) => t.trim() !== '')} onPick={(picks) => update(meta.id, () => ({ picks }))} />}
           {meta.timerMinutes !== undefined && <WriteUpTimer minutes={meta.timerMinutes} timer={record.timer} onChange={(timer) => update(meta.id, () => ({ timer }))} />}
         </section>
 
@@ -77,7 +77,13 @@ export function Worksheet({ meta }: { meta: WriteUpMeta }) {
               </div>
             );
           })}
-          <p className="drill-hint">Saved in this browser as you type.</p>
+          {saveFailed ? (
+            <p className="practice-unsaved" role="alert">
+              Not saved: this browser refused to store it. Copy or download your text before you leave.
+            </p>
+          ) : (
+            <p className="drill-hint">Saved in this browser as you type.</p>
+          )}
 
           <fieldset className="practice-checks">
             <legend>

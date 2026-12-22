@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_WRITE_UP, afterRun, isWriteUps, writeUpStatus } from './progress';
+import { EMPTY_WRITE_UP, afterRun, isWriteUps, repairWriteUp, writeUpStatus } from './progress';
 
 describe('afterRun', () => {
   it('starts a record on the first run', () => {
@@ -34,5 +34,12 @@ describe('write-up records', () => {
     for (const bad of [[], null, { a: {} }, { a: { ...EMPTY_WRITE_UP, text: { x: 1 } } }, { a: { ...EMPTY_WRITE_UP, picks: 'two-sum' } }, { a: { ...EMPTY_WRITE_UP, timer: { endsAt: 'soon', leftMs: 1 } } }]) {
       expect(isWriteUps(bad), JSON.stringify(bad)).toBe(false);
     }
+  });
+});
+
+describe('repairWriteUp', () => {
+  it('fills missing fields and keeps what was written', () => {
+    expect(repairWriteUp({ done: false, text: { a: 'precious', b: 3 }, checks: ['q', 1] })).toEqual({ ...EMPTY_WRITE_UP, text: { a: 'precious' }, checks: ['q'] });
+    expect(repairWriteUp('junk')).toBeUndefined();
   });
 });

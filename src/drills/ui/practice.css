@@ -149,6 +149,24 @@ a.practice-title:hover { text-decoration: underline; }
 .practice-picks a { color: var(--info); font-weight: 600; }
 .practice-picks .btn { display: flex; margin-top: 8px; }
 
+.practice-fresh { font-size: 12px; padding: 3px 10px; margin-left: 8px; }
+.practice-unsaved { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--bad); }
+.practice-chip {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 30;
+  padding: 9px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  text-decoration: none;
+}
+.practice-chip b { font-family: var(--mono); }
+.practice-chip.is-up { border-color: var(--hi); color: var(--hi); }
+
 .practice-field { margin-bottom: 20px; }
 .practice-field label { display: block; font-weight: 700; font-size: 16px; }
 .practice-field p { margin: 4px 0 8px; font-size: 14px; color: var(--muted); }

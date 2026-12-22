@@ -7,6 +7,7 @@ import { findDrill, findWriteUp, loadStarter } from '../drills/registry';
 import { runInWorker, type RunHandle } from '../drills/runner/client';
 import { PracticeFoot, PracticeHead } from '../drills/ui/PracticeFrame';
 import { Results, type RunView } from '../drills/ui/Results';
+import { SetChip } from '../drills/ui/SetChip';
 import { Worksheet } from '../drills/ui/Worksheet';
 import type { DrillMeta } from '../drills/types';
 import '../drills/ui/practice.css';
@@ -205,6 +206,7 @@ function DrillView({ meta }: { meta: DrillMeta }) {
       </div>
 
       <PracticeFoot id={meta.id} />
+      <SetChip />
     </div>
   );
 }

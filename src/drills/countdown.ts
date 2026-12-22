@@ -10,7 +10,9 @@ export interface Countdown {
   leftMs: number;
 }
 
-const MINUTE_MS = 60_000;
+export const MINUTE_MS = 60_000;
+/** How long a set that ran out is still mentioned on drill pages. */
+const STALE_AFTER_MS = 60 * MINUTE_MS;
 /** A running timer is announced to screen readers on this grid, and again at one minute. */
 const ANNOUNCE_EVERY_MINUTES = 5;
 
@@ -36,17 +38,23 @@ export function clockText(ms: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+/** True for a timer that is counting, or ran out recently enough to still be news. */
+export function isLive(timer: Countdown | null, now: number): boolean {
+  return timer !== null && timer.endsAt !== null && now - timer.endsAt < STALE_AFTER_MS;
+}
+
 /**
- * What a screen reader should hear. The text changes only at milestones (not every second), so a live
- * region holding it speaks rarely: on start and pause, every five minutes, at one minute and at the end.
+ * What a screen reader should hear. `heardFromMs` is the time that was left when this listener began
+ * (on arriving, starting or resuming): that is read out as it is, and after it the text changes only
+ * when a milestone is crossed (every five minutes, one minute, the end).
  */
-export function announcement(timer: Countdown | null, totalMs: number, now: number): string {
+export function announcement(timer: Countdown | null, totalMs: number, now: number, heardFromMs: number): string {
   if (!timer) return '';
   const left = remainingMs(timer, totalMs, now);
   if (left === 0) return 'Time is up.';
   if (timer.endsAt === null) return `Timer paused with ${clockText(left)} left.`;
-  if (left <= MINUTE_MS) return 'One minute left.';
+  if (left <= MINUTE_MS && heardFromMs > MINUTE_MS) return 'One minute left.';
   const step = ANNOUNCE_EVERY_MINUTES * MINUTE_MS;
   const milestone = Math.ceil(left / step) * step;
-  return milestone >= totalMs ? 'Timer running.' : `${milestone / MINUTE_MS} minutes left.`;
+  return milestone < heardFromMs ? `${milestone / MINUTE_MS} minutes left.` : `Timer running with ${clockText(heardFromMs)} left.`;
 }

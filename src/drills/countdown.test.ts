@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { announcement, clockText, pauseTimer, remainingMs, startTimer } from './countdown';
+import { announcement, clockText, isLive, pauseTimer, remainingMs, startTimer } from './countdown';
 
 const TOTAL = 45 * 60_000;
 const T0 = 1_000_000;
@@ -33,11 +33,22 @@ describe('countdown', () => {
 
   it('announces milestones, not seconds', () => {
     const t = startTimer(null, TOTAL, T0);
-    const heard = new Set(Array.from({ length: 45 * 60 + 1 }, (_, s) => announcement(t, TOTAL, T0 + s * 1000)));
-    expect([...heard]).toEqual(['Timer running.', ...[40, 35, 30, 25, 20, 15, 10, 5].map((m) => `${m} minutes left.`), 'One minute left.', 'Time is up.']);
-    expect(announcement(t, TOTAL, at(34, 59))).toBe('15 minutes left.');
-    expect(announcement(t, TOTAL, at(35))).toBe('10 minutes left.');
-    expect(announcement(pauseTimer(t, TOTAL, at(1)), TOTAL, at(9))).toBe('Timer paused with 44:00 left.');
-    expect(announcement(null, TOTAL, T0)).toBe('');
+    const heard = new Set(Array.from({ length: 45 * 60 + 1 }, (_, s) => announcement(t, TOTAL, T0 + s * 1000, TOTAL)));
+    expect([...heard]).toEqual(['Timer running with 45:00 left.', ...[40, 35, 30, 25, 20, 15, 10, 5].map((m) => `${m} minutes left.`), 'One minute left.', 'Time is up.']);
+    expect(announcement(t, TOTAL, at(35), TOTAL)).toBe('10 minutes left.');
+    expect(announcement(pauseTimer(t, TOTAL, at(1)), TOTAL, at(9), TOTAL)).toBe('Timer paused with 44:00 left.');
+    expect(announcement(null, TOTAL, T0, TOTAL)).toBe('');
+  });
+
+  it('reads the real time on resume or return, not a milestone that was never crossed', () => {
+    const t = startTimer({ endsAt: null, leftMs: 36 * 60_000 }, TOTAL, T0);
+    expect(announcement(t, TOTAL, T0, 36 * 60_000)).toBe('Timer running with 36:00 left.');
+    expect(announcement(t, TOTAL, at(1), 36 * 60_000)).toBe('35 minutes left.');
+    expect(announcement(t, TOTAL, at(35, 30), 30_000)).toBe('Timer running with 0:30 left.');
+  });
+
+  it('counts a set as live while running and for an hour after it runs out', () => {
+    const t = startTimer(null, TOTAL, T0);
+    expect([isLive(t, at(1)), isLive(t, at(100)), isLive(t, at(106)), isLive(pauseTimer(t, TOTAL, at(1)), at(1)), isLive(null, T0)]).toEqual([true, true, false, false, false]);
   });
 });

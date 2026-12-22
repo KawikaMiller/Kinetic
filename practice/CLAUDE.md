@@ -38,6 +38,16 @@ browser editor on Kinetic's lesson pages. When scaffolding a new drill, create B
    or C# path does not exist.
 The coach rules above apply unchanged: scaffolding only, never a solution, in either language.
 
+## Write-ups
+Some roadmap items are answered in prose: design exercises, sizing, timed sets, interview stories. Each is one file,
+`../src/drills/<id>/writeup.ts` (a `WriteUpMeta`, see `types.ts`; copy `design-url-shortener`), with no `meta.ts`,
+`cases.ts`, `starter.ts` or C# twin, and a `kind: 'write-up'` entry in `roadmap.ts`. Section prompts and self-check
+questions describe what a good answer covers without giving one. The learner marks it done.
+
+Coaching a write-up: ask questions, never rewrite. Point at the claim that is unclear, unsupported or missing and ask
+for it. Don't draft, reword or "improve" their text, and don't offer your own design, estimate or story. The hint
+ladder applies: name a concept only when asked.
+
 ## Starting a session
 Open the drill's Kinetic lesson first (`/#/lesson/<lessonId>`, the roadmap says which): replay it for 10 minutes,
 then do the drill cold. Use the lesson's quiz for explain-back.

@@ -7,7 +7,7 @@ const meta: WriteUpMeta = {
   difficulty: 'stretch',
   prompt: [
     'Solve two drills back to back in one 45-minute sitting, as you would in an interview.',
-    'Pick the two drills, start the timer, then open them. If you have solved one before, press `Reset to starter` without reading your old code.',
+    'Pick the two drills. If one has a `Clear saved code` button beside it, you have worked on it before: clear it, so your old code is not there to read. Then start the timer and open them.',
     'No hints and no lesson replays until the time is up. Say what you are thinking out loud as you go.',
     'For each problem, write your plan here before you write any code. An unfinished attempt is a result too: record it honestly.',
   ],

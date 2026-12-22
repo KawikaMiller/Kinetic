@@ -161,6 +161,11 @@ await sleep(1100);
 await visit(page, '/practice/timed-pair', 800);
 check((await clock()) <= '44:58' && (await text('.practice-timer .btn-primary')).startsWith('Pause'), 'it keeps running while a drill is solved');
 check((await picks()).join() === picked.join(), 'and the picks are still there');
+await page.click('.practice-picks a');
+await page.waitForSelector('.practice-chip');
+check(/\d+:\d\d · back to your set/.test(await text('.practice-chip')), 'a drill page shows the time left and the way back');
+await page.click('.practice-chip');
+await page.waitForSelector('.practice-timer');
 await button('Pause timer');
 const paused = await clock();
 await sleep(1300);
@@ -168,6 +173,32 @@ check((await clock()) === paused, 'Pause holds the time');
 await shot('writeup-timed');
 await button('Reset timer');
 check((await clock()) === '45:00', 'Reset puts it back');
+
+// ── Work is safe: two tabs, a damaged record, storage that refuses ─────────
+await visit(page, '/practice/design-url-shortener', 800);
+const other = await browser.newPage();
+await other.goto(page.url().replace('design-url-shortener', 'capacity-estimate'), { waitUntil: 'networkidle0' });
+await page.bringToFront();
+await page.type('#ws-requirements', 'from tab one');
+await other.bringToFront();
+await other.type('#ws-storage', 'from tab two');
+const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('kinetic:write-ups')));
+const both = await stored();
+check(both['design-url-shortener']?.text.requirements === 'from tab one' && both['capacity-estimate']?.text.storage === 'from tab two', 'two tabs do not wipe each other');
+await other.close();
+await page.bringToFront();
+await page.evaluate(() => localStorage.setItem('kinetic:write-ups', JSON.stringify({ 'design-url-shortener': { text: { requirements: 'precious' } }, 'timed-pair': 7 })));
+await page.reload({ waitUntil: 'networkidle0' });
+await page.waitForSelector('#ws-requirements');
+check((await page.$eval('#ws-requirements', (el) => el.value)) === 'precious', 'a damaged record still shows what was written');
+await page.evaluate(() => {
+  Storage.prototype.setItem = () => {
+    throw new Error('quota');
+  };
+});
+await page.type('#ws-api', 'z');
+check((await text('.practice-unsaved')).includes('Not saved'), 'a refused write says the text is not saved');
+await page.reload({ waitUntil: 'networkidle0' });
 
 // ── Phone width: nothing pushes the page sideways ────────────────────────
 await page.setViewport({ width: 390, height: 844 });
@@ -177,6 +208,12 @@ for (const route of ['/practice', '/practice/lru-cache', '/practice/timed-pair',
   check(overflow <= 0, `${route} fits a 390px phone (overflow ${overflow}px)`);
   await shot(`phone-${route.replaceAll('/', '_')}`);
 }
+
+await page.evaluate(() => localStorage.setItem('kinetic:write-ups', JSON.stringify({ 'timed-pair': { done: false, text: {}, checks: [], picks: [], timer: { endsAt: Date.now() + 1500, leftMs: 1500 } } })));
+await page.reload({ waitUntil: 'networkidle0' });
+await visit(page, '/practice/two-sum', 2500);
+check(await page.$eval('.practice-chip', (el) => el.textContent.startsWith('Time is up') && el.getBoundingClientRect().right <= innerWidth).catch(() => false), 'at 390px the chip says when time is up');
+await shot('phone-chip');
 
 check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
 await browser.close();
