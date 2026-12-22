@@ -1,10 +1,11 @@
+import { fixedHalfUp } from '../../core/format';
 import type { LessonModule } from '../../core/types';
 import { BELIEF_PRESETS, GENERATORS, TRUE_DIST, blockBitsPerFlip, excessBits, generatedBits } from './model';
 import { binaryEntropy, entropy, textEntropy } from '../../core/entropy';
 import { ITEM_ENTROPY, OPTIMAL_QUESTIONS, ITEMS, evenByCount, expectedQuestions } from './questions';
 import { Stage } from './Stage';
 
-const bits = (x: number, dp = 3) => x.toFixed(dp);
+const bits = (x: number, dp = 3) => fixedHalfUp(x, dp);
 const H_TENTH = binaryEntropy(0.1);
 const BLOCK_FOUR = blockBitsPerFlip(0.1, 4);
 const PASSWORD = textEntropy('password')!;

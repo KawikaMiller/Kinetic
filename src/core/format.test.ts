@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bytes, clock, decimal, dollars, joinList, duration, humanDuration, humanDurationLog10, latency, pct, integer, pctText, plural, power, ratioText, sig, superscript } from './format';
+import { bytes, clock, decimal, dollars, joinList, duration, humanDuration, humanDurationLog10, latency, pct, integer, pctText, plural, power, ratioText, sig, superscript, fixedHalfUp } from './format';
 
 describe('superscript', () => {
   it('writes integers in superscript digits, including negatives', () => {
@@ -74,6 +74,16 @@ describe('latency and humanDuration', () => {
 });
 
 describe('format', () => {
+  it('rounds decimal ties away from zero even when the float sits just under them', () => {
+    expect(fixedHalfUp(19702 / 40000, 4)).toBe('0.4926'); // exactly 0.49255
+    expect(fixedHalfUp(1.005, 2)).toBe('1.01');
+    expect(fixedHalfUp(-1.005, 2)).toBe('-1.01');
+    expect(fixedHalfUp(0.4925499, 4)).toBe('0.4925');
+    expect(fixedHalfUp(1e-20, 3)).toBe('0.000');
+    expect(fixedHalfUp(2, 3)).toBe('2.000');
+    expect(fixedHalfUp(Infinity, 2)).toBe('Infinity');
+  });
+
   it('duration switches from ms to seconds at 1s', () => {
     expect(duration(0.3404)).toBe('340ms');
     expect(duration(1)).toBe('1.0s');
