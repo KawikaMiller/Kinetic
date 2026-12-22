@@ -4,7 +4,7 @@ namespace Drills.Algorithms;
 public class SingleNumberTests
 {
     private const int Pairs = 50_000;
-    private const int AllocationAllowance = 10_000; // bytes; far less than any collection of the input
+    private static readonly TimeSpan Quick = TimeSpan.FromSeconds(1.5);
 
     [Theory]
     [InlineData(new[] { 2, 2, 1 }, 1)]
@@ -33,8 +33,6 @@ public class SingleNumberTests
         SingleNumber.Solve([1, 2, 1]); // one-off setup costs stay out of the measurement
         var half = Enumerable.Range(0, Pairs).ToArray();
         int[] nums = [.. half, .. half, -5];
-        var (result, allocated) = Phase6Run.Measured(1.5, () => SingleNumber.Solve(nums));
-        Assert.Equal(-5, result);
-        Assert.True(allocated < AllocationAllowance, $"Allocated {allocated:N0} bytes; extra space must not grow with the input.");
+        Assert.Equal(-5, GuardedRun.RunLean(() => SingleNumber.Solve(nums), Quick));
     }
 }

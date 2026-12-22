@@ -14,8 +14,8 @@ namespace Drills.Algorithms;
 /// Constraints: each string has 0 to 500 characters (never null). The running time must be
 /// polynomial, about a.Length * b.Length. Trying every sequence of edits will not finish.
 ///
-/// Before coding, answer in chat: what is the answer when one string is empty? What can happen
-/// to the last character of a?
+/// Before coding, answer in chat: what is the answer when one string is empty? Turn "sunday"
+/// into "saturday" by hand: how would you convince yourself that no shorter way exists?
 /// </summary>
 public static class EditDistance
 {

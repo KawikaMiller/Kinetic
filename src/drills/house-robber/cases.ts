@@ -14,6 +14,7 @@ const rows: [string, number[], number][] = [
   ['Both ends', [2, 1, 1, 2], 4],
   ['Equal amounts', [5, 5, 5, 5], 10],
   ['The middle one alone', [1, 3, 1], 3],
+  ['The largest is not part of the best', [2, 3, 2], 4],
   ['Uneven gaps', [4, 1, 1, 9, 1], 13],
 ];
 

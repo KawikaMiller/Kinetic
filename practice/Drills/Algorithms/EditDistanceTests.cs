@@ -23,17 +23,17 @@ public class EditDistanceTests
 
     [Fact]
     public void TwelveLettersWithNothingInCommon_IsFast() =>
-        Assert.Equal(12, Phase6Run.Within(3, () => EditDistance.Solve("abcdefghijkl", "mnopqrstuvwx")));
+        Assert.Equal(12, GuardedRun.Run(() => EditDistance.Solve("abcdefghijkl", "mnopqrstuvwx")));
 
     [Fact]
     public void LongStringsWithNothingInCommon() =>
-        Assert.Equal(500, Phase6Run.Within(5, () => EditDistance.Solve(new string('a', 500), new string('b', 500))));
+        Assert.Equal(500, GuardedRun.Run(() => EditDistance.Solve(new string('a', 500), new string('b', 500))));
 
     [Fact]
     public void LongStringsOnePositionOutOfStep()
     {
         var a = string.Concat(Enumerable.Repeat("ab", 250));
         var b = string.Concat(Enumerable.Repeat("ba", 250));
-        Assert.Equal(2, Phase6Run.Within(5, () => EditDistance.Solve(a, b)));
+        Assert.Equal(2, GuardedRun.Run(() => EditDistance.Solve(a, b)));
     }
 }

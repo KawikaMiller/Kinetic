@@ -22,7 +22,7 @@ export default {
   ],
   think: [
     'What has to be true of an array for the answer to be `false`?',
-    'How much do you really need to know about the positions you have already passed?',
+    'Make up two long arrays, one for each answer, that look alike at a glance. What did you have to check to tell them apart?',
   ],
   hints: [
     'As you walk left to right, what single fact about the positions behind you decides whether the next one can be reached?',

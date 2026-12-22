@@ -47,7 +47,7 @@ public class MergeIntervalsTests
     {
         var input = Enumerable.Range(0, Large).Select(i => (int)((long)i * Stride % Large))
             .Select(k => new[] { 3 * k, 3 * k + 1 }).ToArray();
-        var result = Phase6Run.Within(1.5, () => MergeIntervals.Solve(input));
+        var result = GuardedRun.Run(() => MergeIntervals.Solve(input), TimeSpan.FromSeconds(1.5));
         Assert.Equal(Enumerable.Range(0, Large).Select(i => new[] { 3 * i, 3 * i + 1 }).ToArray(), result);
     }
 
@@ -56,7 +56,7 @@ public class MergeIntervalsTests
     {
         var input = Enumerable.Range(0, Large).Select(i => (int)((long)i * Stride % Large))
             .Select(k => new[] { k, k + 1 }).ToArray();
-        var result = Phase6Run.Within(1.5, () => MergeIntervals.Solve(input));
+        var result = GuardedRun.Run(() => MergeIntervals.Solve(input), TimeSpan.FromSeconds(1.5));
         Assert.Equal([[0, Large]], result);
     }
 }

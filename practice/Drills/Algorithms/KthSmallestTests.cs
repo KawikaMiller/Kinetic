@@ -6,7 +6,7 @@ public class KthSmallestTests
     private const int Large = 100_000;
     private const int Half = Large / 2;
     private const int Stride = 7919; // coprime with Large: visits every value once, out of order
-    private const int AllocationAllowance = 10_000; // bytes; far less than a copy of the input
+    private static readonly TimeSpan Quick = TimeSpan.FromSeconds(1.5);
 
     [Theory]
     [InlineData(new[] { 3, 2, 1, 5, 6, 4 }, 2, 2)]
@@ -46,7 +46,7 @@ public class KthSmallestTests
     public void LargeInput_IsFast(string shape, int expected)
     {
         var nums = Build(shape);
-        Assert.Equal(expected, Phase6Run.Within(1.5, () => KthSmallest.Solve(nums, Half)));
+        Assert.Equal(expected, GuardedRun.Run(() => KthSmallest.Solve(nums, Half), TimeSpan.FromSeconds(1.5)));
     }
 
     [Fact]
@@ -54,9 +54,7 @@ public class KthSmallestTests
     {
         KthSmallest.Solve([3, 1, 2], 2); // one-off setup costs stay out of the measurement
         var nums = Build("shuffled");
-        var (result, allocated) = Phase6Run.Measured(1.5, () => KthSmallest.Solve(nums, Half));
-        Assert.Equal(Half - 1, result);
-        Assert.True(allocated < AllocationAllowance, $"Allocated {allocated:N0} bytes; extra space must not grow with the input.");
+        Assert.Equal(Half - 1, GuardedRun.RunLean(() => KthSmallest.Solve(nums, Half), Quick));
     }
 
     private static int[] Build(string shape) =>

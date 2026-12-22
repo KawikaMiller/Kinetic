@@ -3,6 +3,8 @@ namespace Drills.Algorithms;
 [Trait("Phase", "6")]
 public class JumpGameTests
 {
+    private static readonly TimeSpan Quick = TimeSpan.FromSeconds(1.5);
+
     [Theory]
     [InlineData(new[] { 2, 3, 1, 1, 4 }, true)]
     [InlineData(new[] { 3, 2, 1, 0, 4 }, false)]
@@ -36,16 +38,16 @@ public class JumpGameTests
     [Theory]
     [InlineData(30)]
     [InlineData(100_000)]
-    public void DeadEndJustBeforeTheFinish_IsFast(int n)
+    public void DeadEndJustBeforeTheFinish_IsFast_AndNeedsNoExtraCollection(int n)
     {
         var nums = Enumerable.Range(0, n).Select(i => Math.Max(0, n - 2 - i)).ToArray();
-        Assert.False(Phase6Run.Within(1.5, () => JumpGame.Solve(nums)));
+        Assert.False(GuardedRun.RunLean(() => JumpGame.Solve(nums), Quick));
     }
 
     [Fact]
-    public void LargeInput_OneStepAtATime_IsFast()
+    public void LargeInput_OneStepAtATime_IsFast_AndNeedsNoExtraCollection()
     {
         var nums = Enumerable.Repeat(1, 100_000).ToArray();
-        Assert.True(Phase6Run.Within(1.5, () => JumpGame.Solve(nums)));
+        Assert.True(GuardedRun.RunLean(() => JumpGame.Solve(nums), Quick));
     }
 }

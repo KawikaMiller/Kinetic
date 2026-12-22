@@ -21,7 +21,7 @@ export default {
   ],
   think: [
     'What is the answer when one string is empty?',
-    'Compare the two strings from their last characters. What can happen to the last character of `a`?',
+    'Turn "sunday" into "saturday" by hand. How would you convince yourself that no shorter way exists?',
   ],
   hints: [
     'If you already knew the answer for every pair of shorter beginnings of `a` and `b`, how would you get the answer for the whole strings?',

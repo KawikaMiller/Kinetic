@@ -23,5 +23,5 @@ public class ClimbingStairsTests
     [InlineData(46, 2_971_215_073L)]           // first one that does not
     [InlineData(77, 8_944_394_323_791_464L)]   // largest allowed staircase
     public void Solve_TallStaircase_IsFast(int n, long expected) =>
-        Assert.Equal(expected, Phase6Run.Within(3, () => ClimbingStairs.Solve(n)));
+        Assert.Equal(expected, GuardedRun.Run(() => ClimbingStairs.Solve(n)));
 }
