@@ -987,3 +987,6 @@ button.gantt-instant:focus-visible { outline: 2px solid var(--text); outline-off
 /* BoundedIntField: the typed whole number with its refusal line underneath. */
 .int-field { display: flex; flex-direction: column; gap: 4px; }
 .int-field-refusal { font: 500 12px var(--font); color: var(--bad); max-width: 260px; }
+
+/* IntervalTimeline `fit`: in a flex column the plot's own width must not hold the box open. */
+.interval-fit { min-width: 0; }

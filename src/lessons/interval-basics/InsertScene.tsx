@@ -3,10 +3,10 @@ import { StageFrame } from '../../components/StageFrame';
 import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
 import { ChipButton, Hint, Legend, Stat, Stats } from '../../components/ui';
 import { dragInterval } from '../../core/intervalInput';
-import { INTERVAL_NAMES as NAMES, span, type Interval } from '../../core/intervals';
+import { INTERVAL_NAMES as NAMES, span, sameList, type Interval } from '../../core/intervals';
 import type { DragSource } from '../../core/plot';
 import { usePlayer } from '../../core/usePlayer';
-import { insertFrames, sameList } from './frames';
+import { insertFrames } from './frames';
 import { isTidy, type Phase } from './model';
 import { INSERT_LIST, INSERT_PRESETS } from './presets';
 
@@ -57,7 +57,7 @@ export function InsertScene({ picker }: { picker: ReactNode }) {
             { color: 'var(--hi)', label: 'being visited', shape: 'square' },
             { color: 'var(--info)', label: 'visited', shape: 'square' },
             { color: 'var(--dim)', label: 'not reached', shape: 'square' },
-            { color: 'var(--violet)', label: `newcomer ${NAMES[newIndex]}`, shape: 'square' },
+            { color: 'var(--violet)', label: `newcomer ${NAMES[newIndex]}, and the block still growing`, shape: 'square' },
             { color: 'var(--ok)', label: 'output (bottom row)', shape: 'square' },
           ]}
         />
@@ -93,6 +93,7 @@ export function InsertScene({ picker }: { picker: ReactNode }) {
           laneCount={2}
           tone={(i) => (i === newIndex ? 'violet' : f.current === i ? 'hi' : done.has(i) ? 'info' : 'dim')}
           extra={f.waiting ? [...f.out, f.waiting] : f.out}
+          extraTone={(i) => (i < f.out.length ? 'ok' : 'violet')}
           onDrag={drag}
           ariaLabel={`A sorted list of ${list.length} intervals, the new interval ${span(added)} and the output built so far`}
         />

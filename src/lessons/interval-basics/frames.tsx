@@ -1,14 +1,12 @@
 import type { ReactNode } from 'react';
 import { joinList, plural } from '../../core/format';
-import { INTERVAL_NAMES as NAMES, span, mergeIntervals, type Interval } from '../../core/intervals';
+import { INTERVAL_NAMES as NAMES, span, mergeIntervals, sameList, type Interval } from '../../core/intervals';
 import { createRecorder } from '../../core/recorder';
 import type { Frame } from '../../core/types';
 import { insertSteps, scan, type Phase, type ScanOptions } from './model';
 
 const hl = (v: ReactNode, tone = '') => <span className={`hl ${tone}`.trim()}>{v}</span>;
 const spans = (list: readonly Interval[]) => joinList(list.map(span));
-export const sameList = (a: readonly Interval[], b: readonly Interval[]) =>
-  a.length === b.length && a.every((x, i) => x.start === b[i].start && x.end === b[i].end);
 
 export interface ScanFrame extends Frame {
   current: number | null;

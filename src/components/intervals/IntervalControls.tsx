@@ -1,3 +1,4 @@
+import { sameList } from '../../core/intervals';
 import { Button, ChipButton, Hint, TextField } from '../ui';
 import { MAX_INTERVALS, TIME_MAX, type IntervalPreset } from '../../core/intervalInput';
 import type { IntervalsState } from './useIntervals';
@@ -11,12 +12,11 @@ export function IntervalControls({ state, presets, hint = DEFAULT_HINT }: {
   /** The status line while there is nothing to refuse. */
   hint?: string;
 }) {
-  const same = (p: IntervalPreset) => p.intervals.length === state.intervals.length && p.intervals.every((x, i) => x.start === state.intervals[i].start && x.end === state.intervals[i].end);
   return (
     <>
       <TextField label="Intervals (start-end, ...)" value={state.text} onChange={state.type} width={300} spellCheck={false} />
       {presets.map((p) => (
-        <ChipButton key={p.id} tone="info" on={same(p)} onClick={() => state.load(p.intervals)}>{p.label}</ChipButton>
+        <ChipButton key={p.id} tone="info" on={sameList(p.intervals, state.intervals)} onClick={() => state.load(p.intervals)}>{p.label}</ChipButton>
       ))}
       <Button onClick={state.add}>Add</Button>
       <Button onClick={state.removeLast}>Remove last</Button>

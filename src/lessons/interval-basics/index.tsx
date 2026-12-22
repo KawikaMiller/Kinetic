@@ -6,7 +6,7 @@ const lesson: LessonModule = {
   Stage,
   summary: {
     tldr: 'Two intervals overlap when each starts before the other ends; sort a list by start and one pass can merge it.',
-    what: 'An interval is a start and an end: a booking, a shift, a range of line numbers. Here they are half-open, [start, end), so one ending at 10 and one starting at 10 do not overlap. Merging a list means finding the blocks of time it covers, where intervals that touch join into one block. Problems that include both ends, [start, end], join them too, because touching intervals then share a point. Sorting by start means only the last block can reach the next interval. Inserting into a list that is already sorted and merged needs no sort at all.',
+    what: 'An interval is a start and an end: a booking, a shift, a range of line numbers. Here they are half-open, [start, end), so one ending at 10 and one starting at 10 do not overlap. Merging a list means finding the blocks of time it covers, where intervals that touch join into one block. Problems that include both ends, [start, end], join them too, because touching intervals then share a point. With ends included, [5, 5] is one valid point. Half-open [5, 5) is empty, and the test assumes there are no empty intervals. Sorting by start means only the last block can reach the next interval. Inserting into a list that is already sorted and merged needs no sort at all.',
     analogy: 'Painting stretches of a fence, left to right. Each new stretch either continues the wet paint you just laid or starts after a bare gap, so you only ever look back one stretch.',
     useCases: [
       'Calendars: does this booking clash, and when is someone busy',
@@ -15,7 +15,7 @@ const lesson: LessonModule = {
       'Monitoring: turning many alert windows into the total periods of trouble',
     ],
     why: 'Clash checks show up in ordinary business code, and the mistakes are quiet: a wrong comparison at the boundary, a missing sort, or an end that moves backwards when one interval sits inside another. The sweep-line lesson builds on this one with event counting and crossing segments.',
-    watch: 'On the overlap timeline a is blue (--info), b is purple (--violet) and the shared part is green (--ok); a false comparison and a "no" are red (--bad). In the merge and insert scenes the interval being visited is yellow (--hi), visited ones are blue (--info), ones not reached are grey (--dim), the newcomer is purple (--violet) and the output row at the bottom is green (--ok). A merge output that ends up wrong turns red (--bad).',
+    watch: 'On the overlap timeline a is blue (--info), b is purple (--violet) and the shared part is green (--ok); a false comparison and a "no" are red (--bad). In the merge and insert scenes the interval being visited is yellow (--hi), visited ones are blue (--info), ones not reached are grey (--dim), the newcomer and the block still growing from it are purple (--violet) and the output row at the bottom is green (--ok). A merge output that ends up wrong turns red (--bad).',
   },
   tryThis: [
     `In Do they overlap?, press Touching to get ${F.touching}. Half-open, one comparison is false. Switch Ends to closed: both turn true, and they share a single point.`,
@@ -26,7 +26,7 @@ const lesson: LessonModule = {
   ],
   keyIdeas: [
     'For non-empty half-open intervals, overlap is `a.Start < b.End && b.Start < a.End`. Use `<=` in both places if ends are included.',
-    'Sort by start and only the last output block can overlap the next interval, so one pass is enough: O(n log n) in total, almost all of it the sort.',
+    'Sort by start and only the last output block can overlap the next interval, so one pass is enough: O(n log n) in total, almost all of it the sort. Merging joins with `<=` even for half-open, although overlap uses `<`.',
     'An interval can sit entirely inside the block, so joining must never move the end backwards.',
     'Inserting into a sorted, merged list is one O(n) pass in three stretches: before, absorb, after.',
   ],

@@ -10,6 +10,9 @@ export const byStart = (a: Interval, b: Interval) => a.start - b.start || a.end 
 /** "[9, 10.5)": the half-open way an interval is written in captions. */
 export const span = (x: Interval) => `[${x.start}, ${x.end})`;
 
+export const sameList = (a: readonly Interval[], b: readonly Interval[]) =>
+  a.length === b.length && a.every((x, i) => x.start === b[i].start && x.end === b[i].end);
+
 /** Letter names by input position, shared by the timeline labels and the captions. */
 export const INTERVAL_NAMES = 'abcdefghij';
 

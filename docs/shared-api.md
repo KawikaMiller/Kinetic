@@ -2511,7 +2511,7 @@ and `dist/**`, so a lint in one checkout never reads another agent's half-edited
 ## Intervals: `core/intervals`, `core/intervalInput`, `components/intervals` — sweep-line, interval-basics
 
 ```ts
-// core/intervals: Interval { start, end } (half-open), byStart, span(x) → '[9, 10.5)', INTERVAL_NAMES, mergeIntervals(list)
+// core/intervals: Interval { start, end } (half-open), byStart, span(x) → '[9, 10.5)', sameList, INTERVAL_NAMES, mergeIntervals(list)
 // core/intervalInput: TIME_MAX (24), MAX_INTERVALS (10), SNAP (0.5), IntervalPreset, intervalList([9, 10], …),
 //                     formatIntervals, parseIntervals (refusals sentenced), snapTime, dragInterval
 const state = useIntervals(initial);                 // components/intervals/useIntervals: list, typed text, drag, add, remove
@@ -2519,5 +2519,5 @@ const state = useIntervals(initial);                 // components/intervals/use
 <IntervalTimeline intervals={state.intervals} tone={(i) => 'info'} onDrag={state.drag} ariaLabel="…" />
 ```
 
-`IntervalTimeline` also takes `lanes`/`laneCount`, a sweep line (`now`) and an output row (`extra`, `extraTone`). It is
+`IntervalTimeline` also takes `lanes`/`laneCount`, a sweep line (`now`) and an output row (`extra`, `extraTone`: a tone, or `(i) => tone`). It is
 680px wide and scrolls sideways on a phone; `fit` narrows it to the space available so the whole axis stays visible.

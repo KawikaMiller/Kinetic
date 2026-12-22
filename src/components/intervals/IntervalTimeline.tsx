@@ -31,7 +31,8 @@ export function IntervalTimeline({
   now?: number | null;
   onDrag?: (index: number, end: 'start' | 'end', time: number, via?: DragSource) => void;
   extra?: readonly Interval[];
-  extraTone?: Tone;
+  /** One tone for the whole output row, or one per bar. */
+  extraTone?: Tone | ((i: number) => Tone);
   ariaLabel: string;
   /** Narrow the plot to the space there is, so the whole axis shows on a phone instead of scrolling sideways. */
   fit?: boolean;
@@ -55,7 +56,7 @@ export function IntervalTimeline({
       ariaLabel={ariaLabel}
     >
       {intervals.map((x, i) => <Polygon key={`b${i}`} points={bar(x, lanes ? lanes[i] : i)} tone={tone(i)} />)}
-      {extra?.map((x, i) => <Polygon key={`e${i}`} points={bar(x, count - 1)} tone={extraTone} />)}
+      {extra?.map((x, i) => <Polygon key={`e${i}`} points={bar(x, count - 1)} tone={typeof extraTone === 'function' ? extraTone(i) : extraTone} />)}
       {now !== null && now !== undefined && <VLine at={now} label={`sweep ${now}`} tone="hi" dashed={false} />}
       <Points
         data={intervals.flatMap((x, i) => [

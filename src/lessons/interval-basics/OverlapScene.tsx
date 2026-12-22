@@ -3,8 +3,7 @@ import { StageFrame } from '../../components/StageFrame';
 import { IntervalTimeline } from '../../components/intervals/IntervalTimeline';
 import { useIntervals } from '../../components/intervals/useIntervals';
 import { ChipButton, Hint, Legend, Segmented, Stat, Stats } from '../../components/ui';
-import { span } from '../../core/intervals';
-import { sameList } from './frames';
+import { span, sameList } from '../../core/intervals';
 import { overlapTest, sharedPart, type Convention } from './model';
 import { PAIR_PRESETS } from './presets';
 
@@ -38,8 +37,8 @@ export function OverlapScene({ picker }: { picker: ReactNode }) {
       introKey={[a.start, a.end, b.start, b.end, convention]}
       stats={
         <Stats>
-          <Stat label={<span className="keep-case">a.start {op} b.end</span>} value={answer(test.aStartsInTime)} color={test.aStartsInTime ? 'var(--ok)' : 'var(--bad)'} sub={`${a.start} ${op} ${b.end}`} />
-          <Stat label={<span className="keep-case">b.start {op} a.end</span>} value={answer(test.bStartsInTime)} color={test.bStartsInTime ? 'var(--ok)' : 'var(--bad)'} sub={`${b.start} ${op} ${a.end}`} />
+          <Stat label={<span className="keep-case">a.Start {op} b.End</span>} value={answer(test.aStartsInTime)} color={test.aStartsInTime ? 'var(--ok)' : 'var(--bad)'} sub={`${a.start} ${op} ${b.end}`} />
+          <Stat label={<span className="keep-case">b.Start {op} a.End</span>} value={answer(test.bStartsInTime)} color={test.bStartsInTime ? 'var(--ok)' : 'var(--bad)'} sub={`${b.start} ${op} ${a.end}`} />
           <Stat label="Overlap (both true)" value={test.overlaps ? 'yes' : 'no'} color={test.overlaps ? 'var(--ok)' : 'var(--bad)'} />
         </Stats>
       }
